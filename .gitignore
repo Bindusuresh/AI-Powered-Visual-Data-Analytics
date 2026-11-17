@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+datasets/*
+!datasets/.gitkeep
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
+research/benchmark_results/*
+!research/benchmark_results/.gitkeep
