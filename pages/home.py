@@ -1,244 +1,366 @@
+
 import streamlit as st
 
-
-if "selected_domain" not in st.session_state:
-    st.session_state.selected_domain = "Retail & Sales"
-
-
-
-left, right = st.columns([7, 2])
-
-with left:
-    st.markdown(
-        '<div class="dv-eyebrow">YOUR ANALYTICS WORKSPACE</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        "# Your data. <span style='color:#2563EB;'>Clearer decisions.</span>",
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        '<p class="dv-muted" style="font-size:16px;">'
-        'A unified, AI-powered platform to explore, prepare, '
-        'visualise and analyse data across business domains.'
-        '</p>',
-        unsafe_allow_html=True
-    )
-
-with right:
-    st.write("")
-    st.write("")
-    st.page_link(
-        "pages/upload.py",
-        label="＋ Upload Dataset",
-        icon="📤",
-        use_container_width=True
-    )
-
-st.markdown('<hr class="dv-divider">', unsafe_allow_html=True)
-
-
-
-
-st.markdown("### Select your business domain")
-st.caption("Choose the domain you want to explore.")
-
-domains = [
-    ("🛍️", "Retail & Sales"),
-    ("💳", "Finance"),
-    ("🏥", "Healthcare"),
-    ("📦", "Supply Chain")
-]
-
-domain_columns = st.columns(4)
-
-for index, (emoji, domain) in enumerate(domains):
-    with domain_columns[index]:
-        is_selected = st.session_state.selected_domain == domain
-
-        if st.button(
-            f"{emoji}  {domain}",
-            key=f"domain_{index}",
-            type="primary" if is_selected else "secondary",
-            use_container_width=True
-        ):
-            st.session_state.selected_domain = domain
-            st.rerun()
-
-
-
-st.write("")
+# --------------------------------------------------
+# DATAVISTA — HOME PAGE
+# --------------------------------------------------
 
 st.markdown("""
-<div class="dv-upload">
-    <div class="dv-eyebrow">GET STARTED</div>
-    <h2>Start with your dataset</h2>
-    <p style="color:#526581; font-size:15px;">
-        Upload your CSV or Excel file to discover patterns, identify
-        data-quality issues and unlock meaningful insights.
+<style>
+    .welcome {
+        color: #71809b;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .hero {
+        background: linear-gradient(120deg, #142747, #244b80);
+        border-radius: 20px;
+        padding: 48px 45px;
+        color: white;
+        margin-top: 12px;
+        margin-bottom: 30px;
+    }
+
+    .hero h1 {
+        color: white;
+        font-size: 43px;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 12px;
+    }
+
+    .hero p {
+        color: #d3e0f3;
+        font-size: 16px;
+        line-height: 1.8;
+        max-width: 650px;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        background: rgba(255,255,255,0.13);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 30px;
+        padding: 7px 15px;
+        font-size: 12px;
+        margin-bottom: 20px;
+        color: #e2edff;
+    }
+
+    .section-heading {
+        color: #172b4d;
+        font-size: 23px;
+        font-weight: 800;
+        margin-top: 35px;
+        margin-bottom: 5px;
+    }
+
+    .section-subtitle {
+        color: #7c8aa3;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    .feature-card {
+        background: white;
+        border: 1px solid #e7ebf3;
+        border-radius: 15px;
+        padding: 22px;
+        min-height: 170px;
+        margin-bottom: 12px;
+    }
+
+    .feature-icon {
+        font-size: 27px;
+        margin-bottom: 13px;
+    }
+
+    .feature-title {
+        color: #1b2e4d;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .feature-description {
+        color: #78869d;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .workflow {
+        background: white;
+        border: 1px solid #e7ebf3;
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 20px;
+    }
+
+    .workflow-step {
+        text-align: center;
+        padding: 12px 5px;
+    }
+
+    .workflow-number {
+        color: #3769b2;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .workflow-name {
+        color: #253b5e;
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 7px;
+    }
+
+    .footer {
+        color: #9aa6b8;
+        font-size: 11px;
+        text-align: center;
+        margin-top: 55px;
+        padding: 15px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# --------------------------------------------------
+# WELCOME SECTION
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="welcome">YOUR INTELLIGENT DATA WORKSPACE</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown("""
+<div class="hero">
+    <div class="hero-tag">✦ AI-POWERED ANALYTICS PLATFORM</div>
+    <h1>Welcome to DataVista.</h1>
+    <p>
+        Turn complex datasets into clear insights.
+        Explore, clean, analyze and visualize your data
+        through one intelligent analytics workspace.
     </p>
-    <div style="
-        background:#FFFFFF;
-        border:1px dashed #78A7F8;
-        border-radius:13px;
-        padding:20px;
-        margin-top:18px;
-        text-align:center;
-    ">
-        <div style="font-size:30px;">☁️</div>
-        <div style="font-weight:700; color:#1D4ED8;">
-            Ready to explore your data?
-        </div>
-        <div style="font-size:13px; color:#64748B; margin-top:6px;">
-            CSV • XLS • XLSX
-        </div>
-    </div>
 </div>
 """, unsafe_allow_html=True)
 
-st.write("")
 
-upload_col, empty_col = st.columns([1, 3])
+# --------------------------------------------------
+# WORKSPACE STATUS
+# --------------------------------------------------
 
-with upload_col:
-    st.page_link(
-        "pages/upload.py",
-        label="Upload your dataset →",
-        icon="📁",
-        use_container_width=True
-    )
+st.markdown(
+    '<div class="section-heading">Your Workspace</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-subtitle">Your analytics journey starts here.</div>',
+    unsafe_allow_html=True
+)
+
+c1, c2, c3 = st.columns(3)
+
+with c1:
+    st.metric("Dataset Status", "Not loaded")
+
+with c2:
+    st.metric("Analysis Status", "Not started")
+
+with c3:
+    st.metric("Workspace", "Ready")
 
 
+# --------------------------------------------------
+# FEATURE CARDS
+# --------------------------------------------------
 
-st.markdown("### Explore the platform")
-st.caption("Everything you need to move from raw data to useful insights.")
+st.markdown(
+    '<div class="section-heading">Explore Your Tools</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-subtitle">'
+    'Everything you need to transform raw data into insights.'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 features = [
-    {
-        "icon": "🧹",
-        "title": "Data Quality",
-        "description": (
-            "Detect missing values, duplicates, outliers "
-            "and inconsistencies. Prepare clean, analysis-ready data."
-        ),
-        "page": "pages/cleaning.py"
-    },
-    {
-        "icon": "📊",
-        "title": "Interactive Visuals",
-        "description": (
-            "Explore patterns, relationships and trends "
-            "through dynamic, interactive visualisations."
-        ),
-        "page": "pages/dashboard.py"
-    },
-    {
-        "icon": "🧠",
-        "title": "Predictive Analytics",
-        "description": (
-            "Explore forecasting, predictive models and "
-            "anomaly detection when your data supports them."
-        ),
-        "page": "pages/prediction.py"
-    },
-    {
-        "icon": "💬",
-        "title": "AI Data Assistant",
-        "description": (
-            "Ask questions about your active dataset and "
-            "receive evidence-based answers."
-        ),
-        "page": "pages/ai_assistant.py"
-    }
+    (
+        "📤",
+        "Upload Data",
+        "Import your CSV and Excel datasets to begin."
+    ),
+    (
+        "🧹",
+        "Data Cleaning",
+        "Handle missing values, duplicates and inconsistencies."
+    ),
+    (
+        "🔍",
+        "Data Profiling",
+        "Understand data distributions, structure and quality."
+    ),
+    (
+        "📈",
+        "Visualization",
+        "Discover patterns through charts and visual analysis."
+    ),
+    (
+        "📊",
+        "Analytics Dashboard",
+        "Explore key metrics and meaningful business insights."
+    ),
+    (
+        "🤖",
+        "AI Assistant",
+        "Get intelligent assistance with your data."
+    )
 ]
 
-feature_columns = st.columns(4)
+for start in range(0, len(features), 3):
+    columns = st.columns(3)
 
-for index, feature in enumerate(features):
-    with feature_columns[index]:
-        st.markdown(f"""
-        <div class="dv-card">
-            <div class="dv-icon">{feature["icon"]}</div>
-            <h3>{feature["title"]}</h3>
-            <p>{feature["description"]}</p>
+    for column, feature in zip(
+        columns,
+        features[start:start + 3]
+    ):
+        icon, title, description = feature
+
+        with column:
+            st.markdown(f"""
+            <div class="feature-card">
+                <div class="feature-icon">{icon}</div>
+                <div class="feature-title">{title}</div>
+                <div class="feature-description">{description}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+
+
+# --------------------------------------------------
+# ANALYTICS WORKFLOW
+# --------------------------------------------------
+
+st.markdown(
+    '<div class="section-heading">How DataVista Works</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-subtitle">'
+    'A simple workflow from raw data to actionable insights.'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+st.html("""
+<div class="workflow">
+    <div class="workflow-container">
+
+        <div class="workflow-step">
+            <div class="workflow-number">STEP 01</div>
+            <div class="workflow-icon">📤</div>
+            <div class="workflow-name">Upload</div>
         </div>
-        """, unsafe_allow_html=True)
 
-        st.write("")
-        st.page_link(
-            feature["page"],
-            label="Explore →",
-            use_container_width=True
-        )
+        <div class="workflow-arrow">→</div>
 
-
-
-st.write("")
-st.markdown('<hr class="dv-divider">', unsafe_allow_html=True)
-
-st.markdown("### Your workspace at a glance")
-
-dataset_name = st.session_state.get("active_dataset_name")
-
-if dataset_name:
-    dataset_status = f"Active dataset: {dataset_name}"
-else:
-    dataset_status = "No dataset uploaded yet."
-
-summary_columns = st.columns(3)
-
-summary_cards = [
-    {
-        "icon": "🗄️",
-        "title": "Dataset",
-        "value": "Connected" if dataset_name else "—",
-        "description": dataset_status
-    },
-    {
-        "icon": "📈",
-        "title": "Analyses",
-        "value": str(st.session_state.get("analysis_count", "—")),
-        "description": "Your analysis activity will appear here."
-    },
-    {
-        "icon": "🕒",
-        "title": "Recent activity",
-        "value": "Workspace",
-        "description": "Your recent actions will appear here."
-    }
-]
-
-for index, card in enumerate(summary_cards):
-    with summary_columns[index]:
-        st.markdown(f"""
-        <div class="dv-card">
-            <div style="font-size:22px;">{card["icon"]}</div>
-            <div style="
-                color:#64748B;
-                font-size:13px;
-                font-weight:600;
-                margin-top:8px;
-            ">{card["title"]}</div>
-            <div style="
-                color:#14213D;
-                font-size:27px;
-                font-weight:800;
-                margin:5px 0;
-            ">{card["value"]}</div>
-            <p>{card["description"]}</p>
+        <div class="workflow-step">
+            <div class="workflow-number">STEP 02</div>
+            <div class="workflow-icon">🧹</div>
+            <div class="workflow-name">Clean</div>
         </div>
-        """, unsafe_allow_html=True)
+
+        <div class="workflow-arrow">→</div>
+
+        <div class="workflow-step">
+            <div class="workflow-number">STEP 03</div>
+            <div class="workflow-icon">🔍</div>
+            <div class="workflow-name">Analyze</div>
+        </div>
+
+        <div class="workflow-arrow">→</div>
+
+        <div class="workflow-step">
+            <div class="workflow-number">STEP 04</div>
+            <div class="workflow-icon">📈</div>
+            <div class="workflow-name">Visualize</div>
+        </div>
+
+        <div class="workflow-arrow">→</div>
+
+        <div class="workflow-step">
+            <div class="workflow-number">STEP 05</div>
+            <div class="workflow-icon">💡</div>
+            <div class="workflow-name">Insights</div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.workflow-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 25px 10px;
+}
+
+.workflow-step {
+    text-align: center;
+    min-width: 100px;
+}
+
+.workflow-number {
+    color: #3769b2;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.workflow-icon {
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.workflow-name {
+    color: #253b5e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.workflow-arrow {
+    color: #a9b8ce;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.workflow {
+    background: white;
+    border: 1px solid #e7ebf3;
+    border-radius: 15px;
+    padding: 15px;
+}
+</style>
+""")
 
 
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
 
-st.write("")
 st.markdown("""
-<div style="
-    text-align:center;
-    color:#94A3B8;
-    font-size:12px;
-    padding:20px 0 0 0;
-">
-    DATAVISTA · AI-POWERED VISUAL DATA ANALYTICS
+<div class="footer">
+    DATAVISTA · AI-POWERED VISUAL DATA ANALYTICS<br>
+    Transforming Data into Decisions.
 </div>
 """, unsafe_allow_html=True)
