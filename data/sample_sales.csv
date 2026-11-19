@@ -1,0 +1,32 @@
+Order_ID,Product,Category,Price,Quantity,Revenue,Region,Order_Date
+ORD-1001,Laptop,Electronics,1200.0,2,2400.0,North,2024-01-10
+ORD-1002,Mouse,Electronics,25.5,5,127.5,East,2024-01-11
+ORD-1003,Desk Chair,Furniture,150.0,3,450.0,South,2024-01-12
+ORD-1004,Headphones,Electronics,85.0,,85.0,West,2024-01-13
+ORD-1005,Monitor,Electronics,300.0,2,600.0,North,2024-01-14
+ORD-1006,Coffee Maker,Appliances,,1,80.0,,2024-01-15
+ORD-1007,Desk,Furniture,250.0,-2,-500.0,East,2024-01-16
+ORD-1008,Keyboard,Electronics,45.0,4,180.0,West,2024-01-17
+ORD-1009,Printer,Office Supplies,199.99,1,199.99,North,2024-01-18
+ORD-1010,Notebook,Office Supplies,4.5,50,225.0,South,2024-01-19
+ORD-1002,Mouse,Electronics,25.5,5,127.5,East,2024-01-11
+ORD-1011,Webcam,Electronics,60.0,3,180.0,West,2024-01-20
+ORD-1012,Smartwatch,Electronics,220.0,2,440.0,,2024-01-21
+ORD-1013,Air Purifier,Appliances,180.0,1,180.0,East,2024-01-22
+ORD-1014,Gaming Laptop,Electronics,2800.0,1,2800.0,North,2024-01-23
+ORD-1015,Paper Ream,Office Supplies,8.0,20,160.0,South,invalid_date
+ORD-1016,USB Cable,Electronics,12.0,10,120.0,West,2024-01-25
+ORD-1017,Bookshelf,Furniture,120.0,,240.0,East,2024-01-26
+ORD-1018,Server Rack,Electronics,9500.0,15,142500.0,North,2024-01-27
+ORD-1019,Desk Lamp,Furniture,35.0,4,140.0,South,2024-01-28
+ORD-1020,Stapler,Office Supplies,,5,45.0,North,2024-01-29
+ORD-1005,Monitor,Electronics,300.0,2,600.0,North,2024-01-14
+ORD-1021,Tablet,Electronics,450.0,2,900.0,West,2024-01-30
+ORD-1022,Filing Cabinet,Office Supplies,110.0,1,110.0,,2024-01-31
+ORD-1023,Projector,Electronics,650.0,1,650.0,East,2024-02-01
+ORD-1024,Microwave,Appliances,130.0,2,260.0,South,2024-02-02
+ORD-1025,Standing Desk,Furniture,420.0,1,420.0,North,2024-02-03
+ORD-1026,Office Chair,Furniture,180.0,3,540.0,West,2024-02-04
+ORD-1027,Whiteboard,Office Supplies,75.0,2,150.0,East,2024-02-05
+ORD-1028,Wireless Earbuds,Electronics,99.0,3,297.0,South,2024-02-06
+
