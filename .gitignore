@@ -8,6 +8,24 @@ venv/
 .DS_Store
 .vscode/
 datasets/*
+# Datasets
+datasets/*
+!datasets/
+
+# Allow domain folders
+!datasets/retail/
+!datasets/finance/
+!datasets/supply_chain/
+!datasets/inventory/
+
+# Allow all files inside domain folders
+!datasets/retail/**
+!datasets/finance/**
+!datasets/supply_chain/**
+!datasets/inventory/**
+
+# Keep empty folders
+!datasets/**/.gitkeep
 !datasets/.gitkeep
 models/*
 !models/.gitkeep
