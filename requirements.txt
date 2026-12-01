@@ -1,0 +1,8 @@
+pandas
+numpy
+plotly
+seaborn
+matplotlib
+fastapi
+uvicorn
+python-multipart
