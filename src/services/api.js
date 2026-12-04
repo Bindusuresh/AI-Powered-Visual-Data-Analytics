@@ -1,32 +1,80 @@
-// Base API helper for the FastAPI backend (backend/app/main.py).
-// Set VITE_API_URL in a .env file to change the backend address.
-export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-async function handle(res) {
-  if (!res.ok) {
-    let detail = res.statusText;
-    try {
-      detail = (await res.json()).detail || detail;
-    } catch (_) {
-      // response had no JSON body
-    }
-    throw new Error(detail);
+export const API_BASE =
+  import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
+async function handleResponse(response) {
+  if (response.status === 204) return null;
+
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? await response.json()
+    : await response.text();
+
+  if (!response.ok) {
+    const message =
+      typeof data === 'object' && data !== null
+        ? data.detail || data.message
+        : data;
+
+    throw new Error(message || `Request failed (${response.status})`);
   }
-  return res.json();
+
+  return data;
 }
 
-// Send a dataset file (CSV) to an endpoint, with optional extra form fields.
+export async function request(path, options = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      signal: controller.signal,
+    });
+
+    return await handleResponse(response);
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again.');
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error('Cannot connect to the backend. Please check the API server.');
+    }
+
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function postFile(path, file, fields = {}) {
   const form = new FormData();
   form.append('file', file);
+
   Object.entries(fields).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {
-      form.append(key, typeof value === 'object' ? JSON.stringify(value) : value);
+      form.append(
+        key,
+        typeof value === 'object' ? JSON.stringify(value) : String(value)
+      );
     }
   });
-  return handle(await fetch(`${API_BASE}${path}`, { method: 'POST', body: form }));
+
+  return request(path, {
+    method: 'POST',
+    body: form,
+  });
 }
 
 export async function getJson(path) {
-  return handle(await fetch(`${API_BASE}${path}`));
+  return request(path);
+}
+
+export async function postJson(path, data) {
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
 }
