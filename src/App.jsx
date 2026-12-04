@@ -1,21 +1,26 @@
 
 import React, { useState } from 'react';
 import {
-  LayoutDashboard, Upload, Database, Sparkles,
-  BarChart3, BrainCircuit, FileText, Settings,
-  Menu, X, ShieldCheck, CheckCircle, AlertCircle,
-  Loader2, FileSpreadsheet
+  LayoutDashboard,
+  Upload,
+  Database,
+  Sparkles,
+  BarChart3,
+  BrainCircuit,
+  FileText,
+  Settings,
+  Menu,
+  X,
+  ShieldCheck,
 } from 'lucide-react';
 
 import { useAuth } from './context/AuthContext';
 
-import {
-  profileDataset,
-  getStatistics,
-  getInsights,
-  getCorrelation,
-  recommendCharts
-} from './services/analyticsService';
+import UploadPage from './pages/UploadPage';
+import CleaningPage from './pages/CleaningPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import VisualizationPage from './pages/VisualizationPage';
+import MLPage from './pages/MLPage';
 
 const navigation = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -25,7 +30,7 @@ const navigation = [
   { id: 'visualization', label: 'Visualization', icon: Sparkles },
   { id: 'ml', label: 'Machine Learning', icon: BrainCircuit },
   { id: 'reports', label: 'Reports', icon: FileText },
-  { id: 'settings', label: 'Settings', icon: Settings }
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 const titles = {
@@ -36,101 +41,37 @@ const titles = {
   visualization: 'Data Visualization',
   ml: 'Machine Learning',
   reports: 'Reports',
-  settings: 'Settings'
+  settings: 'Settings',
 };
 
 const permissions = {
   Admin: navigation.map(item => item.id),
   'Business Analyst': [
-    'dashboard', 'upload', 'cleaning', 'analytics',
-    'visualization', 'ml', 'reports'
+    'dashboard',
+    'upload',
+    'cleaning',
+    'analytics',
+    'visualization',
+    'ml',
+    'reports',
   ],
   Manager: ['dashboard', 'analytics', 'visualization', 'reports'],
-  Viewer: ['dashboard', 'reports']
+  Viewer: ['dashboard', 'reports'],
 };
 
 export default function App() {
   const { user, role, changeRole, availableRoles } = useAuth();
 
   const [page, setPage] = useState('dashboard');
-  const [file, setFile] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [results, setResults] = useState({});
-  const [domain, setDomain] = useState('Retail');
 
   const allowedPages = permissions[role] || [];
 
   const navigate = (id) => {
     if (!allowedPages.includes(id)) return;
     setPage(id);
-    setError('');
     setMobileMenu(false);
   };
-
-  const selectFile = (selectedFile) => {
-    if (!selectedFile) return;
-
-    if (!selectedFile.name.toLowerCase().endsWith('.csv')) {
-      setError('Please select a CSV file.');
-      return;
-    }
-
-    setFile(selectedFile);
-    setResults({});
-    setError('');
-  };
-
-  const runAnalysis = async (type) => {
-    if (!file) {
-      setError('Please upload a CSV dataset first.');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const actions = {
-        profile: () => profileDataset(file),
-        statistics: () => getStatistics(file),
-        insights: () => getInsights(file),
-        correlation: () => getCorrelation(file),
-        charts: () => recommendCharts(file)
-      };
-
-      const result = await actions[type]();
-      setResults(previous => ({ ...previous, [type]: result }));
-    } catch (err) {
-      setError(err.message || 'Unable to process your request.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const actionButton = (label, type) => (
-    <button
-      onClick={() => runAnalysis(type)}
-      disabled={loading || !file}
-      className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
-    >
-      {loading ? 'Processing...' : label}
-    </button>
-  );
-
-  const resultCard = (title, type) => (
-    <div className="rounded-2xl border bg-white p-5 shadow-sm">
-      <h3 className="font-bold">{title}</h3>
-      {results[type] ? (
-        <pre className="mt-3 max-h-80 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-green-300 whitespace-pre-wrap">
-          {JSON.stringify(results[type], null, 2)}
-        </pre>
-      ) : (
-        <p className="mt-3 text-sm text-slate-500">No results available yet.</p>
-      )}
-    </div>
-  );
 
   const content = () => {
     switch (page) {
@@ -138,8 +79,12 @@ export default function App() {
         return (
           <div className="space-y-6">
             <div>
-              <p className="text-sm font-semibold text-indigo-600">BUSINESS INTELLIGENCE PLATFORM</p>
-              <h2 className="mt-2 text-3xl font-bold">Welcome to INSIGHT 360</h2>
+              <p className="text-sm font-semibold text-indigo-600">
+                BUSINESS INTELLIGENCE PLATFORM
+              </p>
+              <h2 className="mt-2 text-3xl font-bold">
+                Welcome to INSIGHT 360
+              </h2>
               <p className="mt-2 text-slate-500">
                 Your unified platform for data analysis and business intelligence.
               </p>
@@ -149,12 +94,14 @@ export default function App() {
               {[
                 ['Business Domains', '04', 'Retail, Finance, Supply Chain, Inventory'],
                 ['Analytics Modules', '05', 'Upload, Cleaning, Profiling, Visualization, ML'],
-                ['Current Dataset', file?.name || 'None', file ? 'Selected' : 'Upload to begin'],
-                ['User Role', role, 'Current access level']
+                ['Platform', 'INSIGHT 360', 'AI-powered visual analytics'],
+                ['User Role', role, 'Current access level'],
               ].map(([title, value, description]) => (
                 <div key={title} className="rounded-2xl border bg-white p-5 shadow-sm">
                   <p className="text-sm text-slate-500">{title}</p>
-                  <h3 className="mt-2 break-words text-xl font-bold text-indigo-700">{value}</h3>
+                  <h3 className="mt-2 break-words text-xl font-bold text-indigo-700">
+                    {value}
+                  </h3>
                   <p className="mt-2 text-xs text-slate-400">{description}</p>
                 </div>
               ))}
@@ -165,8 +112,10 @@ export default function App() {
               <p className="mt-2 text-sm text-indigo-100">
                 Upload a dataset and explore its statistics and insights.
               </p>
-              <button onClick={() => navigate('upload')}
-                className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700">
+              <button
+                onClick={() => navigate('upload')}
+                className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700"
+              >
                 Upload Dataset →
               </button>
             </div>
@@ -174,94 +123,28 @@ export default function App() {
         );
 
       case 'upload':
-        return (
-          <div className="max-w-3xl space-y-6">
-            <h2 className="text-xl font-bold">Upload your dataset</h2>
-            <div className="rounded-2xl border-2 border-dashed border-indigo-300 bg-white p-10 text-center">
-              <FileSpreadsheet className="mx-auto h-12 w-12 text-indigo-500" />
-              <h3 className="mt-4 font-bold">Choose your dataset</h3>
-              <p className="mt-2 text-sm text-slate-500">CSV files supported by current analytics endpoints.</p>
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={e => selectFile(e.target.files?.[0])}
-                className="mx-auto mt-5 block max-w-full text-sm"
-              />
-            </div>
-
-            {file && (
-              <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-                <CheckCircle className="inline text-green-600" />
-                <span className="ml-2 font-semibold text-green-800">{file.name}</span>
-              </div>
-            )}
-
-            <div className="rounded-xl border bg-white p-5">
-              <label className="block text-sm font-semibold">Business Domain</label>
-              <select value={domain} onChange={e => setDomain(e.target.value)}
-                className="mt-2 w-full rounded-lg border p-3">
-                {['Retail', 'Finance', 'Supply Chain', 'Inventory'].map(d =>
-                  <option key={d}>{d}</option>
-                )}
-              </select>
-            </div>
-
-            <button onClick={() => navigate('analytics')} disabled={!file}
-              className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white disabled:opacity-40">
-              Continue to Analytics →
-            </button>
-          </div>
-        );
-
-      case 'analytics':
-        return (
-          <div className="space-y-5">
-            <h2 className="text-xl font-bold">Data Profiling & Analytics</h2>
-            {!file && <p className="rounded-xl bg-amber-50 p-4 text-amber-800">Upload a dataset first.</p>}
-            <div className="flex flex-wrap gap-3">
-              {actionButton('Generate Profile', 'profile')}
-              {actionButton('Calculate Statistics', 'statistics')}
-              {actionButton('Generate Insights', 'insights')}
-              {actionButton('Correlation Analysis', 'correlation')}
-            </div>
-            {resultCard('Dataset Profile', 'profile')}
-            {resultCard('Statistical Analysis', 'statistics')}
-            {resultCard('Business Insights', 'insights')}
-            {resultCard('Correlation Analysis', 'correlation')}
-          </div>
-        );
-
-      case 'visualization':
-        return (
-          <div className="space-y-5">
-            <h2 className="text-xl font-bold">Data Visualization</h2>
-            {actionButton('Recommend Charts', 'charts')}
-            {resultCard('Chart Recommendations', 'charts')}
-            <p className="rounded-xl border bg-white p-4 text-sm text-slate-500">
-              Chart recommendations are retrieved from the visualization API.
-              Interactive chart rendering requires a compatible chart renderer.
-            </p>
-          </div>
-        );
+        return <UploadPage />;
 
       case 'cleaning':
+        return <CleaningPage />;
+
+      case 'analytics':
+        return <AnalyticsPage />;
+
+      case 'visualization':
+        return <VisualizationPage />;
+
       case 'ml':
-        return (
-          <div className="rounded-2xl border bg-white p-8">
-            <Database className="h-10 w-10 text-indigo-500" />
-            <h2 className="mt-4 text-xl font-bold">{titles[page]}</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Frontend workspace prepared. Backend integration is pending.
-            </p>
-          </div>
-        );
+        return <MLPage />;
 
       case 'reports':
         return (
           <div className="rounded-2xl border bg-white p-8">
             <FileText className="h-10 w-10 text-indigo-500" />
             <h2 className="mt-4 text-xl font-bold">Reports</h2>
-            <p className="mt-2 text-sm text-slate-500">Report generation integration is pending.</p>
+            <p className="mt-2 text-sm text-slate-500">
+              Report generation integration is pending.
+            </p>
           </div>
         );
 
@@ -272,19 +155,27 @@ export default function App() {
             <p className="mt-2 text-sm text-slate-500">
               Signed in as {user?.name || 'Demo User'}
             </p>
-            <label className="mt-5 block text-sm font-semibold">Preview user role</label>
+
+            <label className="mt-5 block text-sm font-semibold">
+              Preview user role
+            </label>
+
             <select
               value={role}
-              onChange={e => {
+              onChange={(e) => {
                 changeRole(e.target.value);
                 setPage('dashboard');
               }}
               className="mt-2 w-full rounded-lg border p-3"
             >
-              {availableRoles.map(r => <option key={r}>{r}</option>)}
+              {availableRoles.map(r => (
+                <option key={r}>{r}</option>
+              ))}
             </select>
+
             <p className="mt-3 text-xs text-amber-700">
-              Demo role switching only. Backend authentication and authorization are not implemented yet.
+              Demo role switching only. Backend authentication and authorization
+              are not implemented yet.
             </p>
           </div>
         );
@@ -297,33 +188,57 @@ export default function App() {
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
       {mobileMenu && (
-        <div onClick={() => setMobileMenu(false)}
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden" />
+        <div
+          onClick={() => setMobileMenu(false)}
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+        />
       )}
 
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r bg-white transition-transform lg:static lg:translate-x-0 ${mobileMenu ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r bg-white transition-transform lg:static lg:translate-x-0 ${
+          mobileMenu ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
         <div className="border-b p-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-indigo-600 p-3 text-white"><BarChart3 /></div>
+            <div className="rounded-xl bg-indigo-600 p-3 text-white">
+              <BarChart3 />
+            </div>
             <div>
               <h1 className="text-xl font-extrabold">INSIGHT 360</h1>
-              <p className="text-xs text-slate-500">Business Intelligence Platform</p>
+              <p className="text-xs text-slate-500">
+                Business Intelligence Platform
+              </p>
             </div>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
-          <p className="mb-3 px-3 text-xs font-bold uppercase text-slate-400">Workspace</p>
+          <p className="mb-3 px-3 text-xs font-bold uppercase text-slate-400">
+            Workspace
+          </p>
+
           <nav className="space-y-1">
-            {navigation.filter(item => allowedPages.includes(item.id)).map(item => {
-              const Icon = item.icon;
-              return (
-                <button key={item.id} onClick={() => navigate(item.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold ${page === item.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-                  <Icon size={18} /> {item.label}
-                </button>
-              );
-            })}
+            {navigation
+              .filter(item => allowedPages.includes(item.id))
+              .map(item => {
+                const Icon = item.icon;
+
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => navigate(item.id)}
+                    className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold ${
+                      page === item.id
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Icon size={18} />
+                    {item.label}
+                  </button>
+                );
+              })}
           </nav>
         </div>
 
@@ -338,33 +253,21 @@ export default function App() {
       <main className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-white px-5 sm:px-8">
           <div className="flex items-center gap-3">
-            <button onClick={() => setMobileMenu(!mobileMenu)}
-              className="rounded-lg p-2 hover:bg-slate-100 lg:hidden">
+            <button
+              onClick={() => setMobileMenu(!mobileMenu)}
+              className="rounded-lg p-2 hover:bg-slate-100 lg:hidden"
+            >
               {mobileMenu ? <X /> : <Menu />}
             </button>
             <h2 className="font-bold">{titles[page]}</h2>
           </div>
+
           <span className="hidden rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 sm:block">
             {role}
           </span>
         </header>
 
         <div className="mx-auto max-w-7xl space-y-5 p-5 sm:p-8">
-          {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              <AlertCircle size={18} />
-              <span>{error}</span>
-              <button onClick={() => setError('')} className="ml-auto font-bold">×</button>
-            </div>
-          )}
-
-          {loading && (
-            <div className="flex items-center gap-2 text-sm text-indigo-600">
-              <Loader2 className="animate-spin" size={18} />
-              Processing your request...
-            </div>
-          )}
-
           {content()}
         </div>
 
