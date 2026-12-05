@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.api import profiling, visualization
+from backend.app.api import domain_analytics, profiling, visualization
 
 app = FastAPI(title="AI-Powered Visual Data Analytics API")
 
@@ -15,6 +15,7 @@ app.add_middleware(
 
 app.include_router(profiling.router)
 app.include_router(visualization.router)
+app.include_router(domain_analytics.router)
 
 
 @app.get("/api/health")
