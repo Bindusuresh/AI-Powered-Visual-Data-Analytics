@@ -1,3 +1,38 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vscode/
+datasets/*
+# Datasets
+datasets/*
+!datasets/
+
+# Allow domain folders
+!datasets/retail/
+!datasets/finance/
+!datasets/supply_chain/
+!datasets/inventory/
+
+# Allow all files inside domain folders
+!datasets/retail/**
+!datasets/finance/**
+!datasets/supply_chain/**
+!datasets/inventory/**
+
+# Keep empty folders
+!datasets/**/.gitkeep
+!datasets/.gitkeep
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
+research/benchmark_results/*
+!research/benchmark_results/.gitkeep
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

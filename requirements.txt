@@ -1,3 +1,11 @@
+pandas
+numpy
+plotly
+seaborn
+matplotlib
+fastapi
+uvicorn
+python-multipart
 # AI-Powered Visual Data Analytics and Business Intelligence Platform
 # Core Dependencies
 streamlit>=1.30.0
