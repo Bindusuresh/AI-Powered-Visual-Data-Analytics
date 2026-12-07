@@ -164,11 +164,7 @@ visualization = st.Page(
 )
 
 dashboard = st.Page(
-    make_placeholder(
-        "Analytics Dashboard",
-        "Explore key performance indicators and analytical insights.",
-        "📊"
-    ),
+    "pages/dashboard.py",
     title="Dashboard",
     icon="📊",
     url_path="dashboard"
