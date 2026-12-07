@@ -1,0 +1,107 @@
+{
+  "experiment": "Experiment 1 - Intelligent Visualization (chart recommendation quality)",
+  "recommender": {
+    "max_items": 10
+  },
+  "baseline": "default bar chart of the first categorical column vs the first numeric column",
+  "overall": {
+    "tasks": 20,
+    "default_suitable_pct": 10.0,
+    "top1_pct": 10.0,
+    "top3_pct": 25.0,
+    "top5_pct": 40.0,
+    "top10_coverage_pct": 75.0,
+    "mean_reciprocal_rank": 0.243
+  },
+  "per_domain": {
+    "finance": {
+      "tasks": 5,
+      "default_suitable_pct": 20.0,
+      "top1_pct": 20.0,
+      "top3_pct": 60.0,
+      "top5_pct": 80.0,
+      "top10_coverage_pct": 100.0,
+      "mean_reciprocal_rank": 0.435
+    },
+    "inventory": {
+      "tasks": 5,
+      "default_suitable_pct": 0.0,
+      "top1_pct": 0.0,
+      "top3_pct": 0.0,
+      "top5_pct": 0.0,
+      "top10_coverage_pct": 60.0,
+      "mean_reciprocal_rank": 0.074
+    },
+    "retail": {
+      "tasks": 5,
+      "default_suitable_pct": 20.0,
+      "top1_pct": 20.0,
+      "top3_pct": 40.0,
+      "top5_pct": 60.0,
+      "top10_coverage_pct": 80.0,
+      "mean_reciprocal_rank": 0.375
+    },
+    "supply_chain": {
+      "tasks": 5,
+      "default_suitable_pct": 0.0,
+      "top1_pct": 0.0,
+      "top3_pct": 0.0,
+      "top5_pct": 20.0,
+      "top10_coverage_pct": 60.0,
+      "mean_reciprocal_rank": 0.089
+    }
+  },
+  "previous_recommender_overall": {
+    "tasks": 20,
+    "default_suitable_pct": 10.0,
+    "top1_pct": 10.0,
+    "top3_pct": 10.0,
+    "top5_pct": 15.0,
+    "top10_coverage_pct": 30.0,
+    "mean_reciprocal_rank": 0.131
+  },
+  "previous_recommender_per_domain": {
+    "finance": {
+      "tasks": 5,
+      "default_suitable_pct": 20.0,
+      "top1_pct": 20.0,
+      "top3_pct": 20.0,
+      "top5_pct": 20.0,
+      "top10_coverage_pct": 40.0,
+      "mean_reciprocal_rank": 0.222
+    },
+    "inventory": {
+      "tasks": 5,
+      "default_suitable_pct": 0.0,
+      "top1_pct": 0.0,
+      "top3_pct": 0.0,
+      "top5_pct": 20.0,
+      "top10_coverage_pct": 20.0,
+      "mean_reciprocal_rank": 0.04
+    },
+    "retail": {
+      "tasks": 5,
+      "default_suitable_pct": 20.0,
+      "top1_pct": 20.0,
+      "top3_pct": 20.0,
+      "top5_pct": 20.0,
+      "top10_coverage_pct": 60.0,
+      "mean_reciprocal_rank": 0.262
+    },
+    "supply_chain": {
+      "tasks": 5,
+      "default_suitable_pct": 0.0,
+      "top1_pct": 0.0,
+      "top3_pct": 0.0,
+      "top5_pct": 0.0,
+      "top10_coverage_pct": 0.0,
+      "mean_reciprocal_rank": 0.0
+    }
+  },
+  "recommendation_time_ms": {
+    "retail": 7.23,
+    "finance": 16.55,
+    "inventory": 10.38,
+    "supply_chain": 12.73
+  }
+}
