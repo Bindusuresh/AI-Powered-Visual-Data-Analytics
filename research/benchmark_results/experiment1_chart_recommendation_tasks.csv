@@ -1,0 +1,21 @@
+domain,question,charts,x,y
+retail,Which products have the highest or lowest sales?,['bar'],Product,Sales
+retail,What share of sales does each category contribute?,"['pie', 'bar']",Category,
+retail,How are sales values distributed?,"['histogram', 'box']",Sales,
+retail,Is there a relationship between quantity sold and sales?,['scatter'],Sales,Quantity
+retail,How do sales compare across regions?,['bar'],Region,Sales
+finance,What is the daily trend of transaction amounts?,['line'],Transaction_Date,Amount_INR
+finance,How are transaction amounts distributed?,"['histogram', 'box']",Amount_INR,
+finance,Which payment methods are used most often?,"['bar', 'pie']",Payment_Method,
+finance,What is the share of credit vs debit transactions?,"['pie', 'bar']",Transaction_Type,
+finance,Is the transaction amount related to the merchant risk score?,['scatter'],Amount_INR,Merchant_Risk_Score
+inventory,How does closing stock change over time?,['line'],Date,Closing_Stock
+inventory,How are units sold distributed?,"['histogram', 'box']",Units_Sold,
+inventory,How many records fall in each stock status?,"['bar', 'pie']",Stock_Status,
+inventory,Is opening stock related to closing stock?,['scatter'],Opening_Stock,Closing_Stock
+inventory,Which product categories have the highest units sold?,['bar'],Category,Units_Sold
+supply_chain,What is the trend of delivery days over the order date?,['line'],Order_Date,Delivery_Days
+supply_chain,Is freight cost related to shipment distance?,['scatter'],Distance_KM,Freight_Cost
+supply_chain,Which carriers handle the most shipments?,"['bar', 'pie']",Carrier,
+supply_chain,How are delivery times distributed?,"['histogram', 'box']",Delivery_Days,
+supply_chain,How do the numeric shipment measures correlate?,['heatmap'],,
