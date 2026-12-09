@@ -120,11 +120,7 @@ home = st.Page(
 )
 
 upload = st.Page(
-    make_placeholder(
-        "Upload Dataset",
-        "Import CSV and Excel files into your analytics workspace.",
-        "📤"
-    ),
+    "pages/upload.py",
     title="Upload",
     icon="📤",
     url_path="upload"
@@ -196,7 +192,12 @@ ai_assistant = st.Page(
 # --------------------------------------------------
 # SIDEBAR BRANDING
 # --------------------------------------------------
-
+prediction = st.Page(
+    "pages/prediction.py",
+    title="Machine Learning",
+    icon=":material/psychology:",
+    url_path="prediction"
+)
 st.sidebar.markdown(
     """
     <div style="padding: 12px 5px 25px 5px;">
@@ -227,6 +228,7 @@ navigation = st.navigation({
     ],
 
     "INTELLIGENCE": [
+        prediction,
         ai_assistant,
         reports
     ]
