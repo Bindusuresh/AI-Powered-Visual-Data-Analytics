@@ -15,7 +15,6 @@ inventory and supply chain.
 | AI Agent | Natural-language questions answered through eight approved analytical tools, with the tool calls shown | `modules/ai/agent.py`, `pages/ai_assistant.py` |
 | Anomaly detection | Isolation Forest and Local Outlier Factor, each flagged record explained | `modules/ai/anomaly_detection.py` |
 | Explainable AI | SHAP feature importance and single-prediction explanations | `modules/ai/explainability.py`, `pages/insights.py` |
-| Research evaluation | Experiments 1 to 6 with recorded results | `research/`, `modules/visualization/chart_evaluation.py` |
 
 The React dashboard under `src/` is the frontend for the same backend API.
 
@@ -77,20 +76,6 @@ Covers profiling and analytics, domain KPIs, chart recommendation, preprocessing
 dataset management, the ML engine, the AI agent guardrails, anomaly detection,
 explainability, and the API routes.
 
-## Experiments
-
-| Experiment | Command | Result |
-| --- | --- | --- |
-| 1 - Intelligent visualisation | `python -m modules.visualization.chart_evaluation` | A suitable chart appears in the top 5 for 40% of 20 tasks (previous recommender 15%) and in the top 10 for 75% (single default chart 10%) |
-| 2 - AI Agent evaluation | `python -m research.experiment2_agent_evaluation` | Protocol in place; needs a valid LLM key to produce numbers |
-| 3 - Predictive analytics | `python -m research.experiment3_ml_comparison` | Per-task algorithm comparison, see `research/benchmark_results/` |
-| 4 - Anomaly detection | `python -m research.experiment4_anomaly_detection` | LOF F1 0.70 vs Isolation Forest 0.61 on injected anomalies across four domains |
-| 5 - Explainable AI | `python -m research.experiment5_explainability` | SHAP attribution stability: Spearman 0.96 (regression) and 1.00 (classification) across subsamples |
-| 6 - Multi-domain | `python -m research.experiment6_multidomain` | Full analytics pass in about 35 ms per dataset across all four domains |
-
-Run experiments 3 to 6 together with `python -m research.run_experiments`.
-Results are written to `research/benchmark_results/`.
-
 ## Project structure
 
 ```
@@ -104,8 +89,7 @@ modules/data_processing/   Loading, validation, preprocessing
 modules/dataset_management/ Registry, storage, metadata, validation
 modules/ai/                AI agent, anomaly detection, explainability
 src/                       React frontend
-research/                  Experiment scripts and recorded results
-docs/                      API reference, architecture, testing, usability plan, integration checkpoints
+docs/                      API reference, architecture, testing, milestones
 tests/                     pytest suite
 ```
 
@@ -114,8 +98,6 @@ tests/                     pytest suite
 - `docs/API/ai_agent.md` - AI Agent endpoints and configuration
 - `docs/API/intelligence.md` - anomaly detection and explainability endpoints
 - `docs/API/agent_tools.md` - the eight approved analytical tools
-- `docs/integration_checkpoints.md` - what was verified on main and what is still open
-- `docs/usability/evaluation_plan.md` - usability tasks, questionnaire and SUS
 - `docs/architecture.md`, `docs/testing.md`, `docs/milestones.md`
 
 ## Known limitations
