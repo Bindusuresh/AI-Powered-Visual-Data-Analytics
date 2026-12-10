@@ -2,6 +2,13 @@
 export const API_BASE =
   import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
+// The role the API enforces. AuthContext keeps this in step with the session.
+let activeRole = null;
+
+export function setActiveRole(role) {
+  activeRole = role || null;
+}
+
 async function handleResponse(response) {
   if (response.status === 204) return null;
 
@@ -29,6 +36,10 @@ export async function request(path, options = {}) {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       ...options,
+      headers: {
+        ...(activeRole ? { 'X-User-Role': activeRole } : {}),
+        ...(options.headers || {}),
+      },
       signal: controller.signal,
     });
 
