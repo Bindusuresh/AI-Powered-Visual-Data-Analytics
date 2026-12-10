@@ -127,11 +127,7 @@ upload = st.Page(
 )
 
 cleaning = st.Page(
-    make_placeholder(
-        "Data Cleaning",
-        "Clean missing values, duplicates and inconsistent data.",
-        "🧹"
-    ),
+    "pages/cleaning.py",
     title="Cleaning",
     icon="🧹",
     url_path="cleaning"
@@ -178,14 +174,17 @@ reports = st.Page(
 )
 
 ai_assistant = st.Page(
-    make_placeholder(
-        "AI Assistant",
-        "Get AI-powered assistance with your data analysis.",
-        "🤖"
-    ),
+    "pages/ai_assistant.py",
     title="AI Assistant",
     icon="🤖",
     url_path="ai-assistant"
+)
+
+insights = st.Page(
+    "pages/insights.py",
+    title="Anomalies & Explainability",
+    icon="🔎",
+    url_path="insights"
 )
 
 
@@ -230,6 +229,7 @@ navigation = st.navigation({
     "INTELLIGENCE": [
         prediction,
         ai_assistant,
+        insights,
         reports
     ]
 })
