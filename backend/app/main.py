@@ -4,8 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api import (
     agent_tools,
+    ai_assistant,
     datasets,
     domain_analytics,
+    intelligence,
     ml,
     preprocessing,
     profiling,
@@ -24,6 +26,8 @@ app.include_router(profiling.router)
 app.include_router(visualization.router)
 app.include_router(domain_analytics.router)
 app.include_router(agent_tools.router)
+app.include_router(ai_assistant.router)
+app.include_router(intelligence.router)
 app.include_router(ml.router)
 app.include_router(datasets.router)
 app.include_router(preprocessing.router)
