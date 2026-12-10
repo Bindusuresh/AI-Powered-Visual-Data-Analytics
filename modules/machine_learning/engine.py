@@ -22,6 +22,30 @@ CONFIG = {
  'clustering': ('retail_sales.csv',None,['sales','profit','quantity','discount']),
  'forecasting': ('inventory_stock.csv','units_sold',['week_start'])}
 
+FALLBACK_CONFIG = {
+ 'regression': ('datasets/supply_chain/supply_chain_shipments.csv','Delivery_Days',['Region','Carrier','Transport_Mode','Distance_KM','Quantity','Unit_Cost','Freight_Cost']),
+ 'classification': ('datasets/finance/financial_transactions.csv','Fraud_Flag',['Transaction_Type','Category','Amount_INR','Payment_Method','Region','Merchant_Risk_Score']),
+ 'clustering': ('datasets/retail/sample_sales.csv',None,['Sales','Quantity']),
+ 'forecasting': ('datasets/inventory/inventory_management.csv','Units_Sold',['Date'])}
+
+def default_config(task):
+    """Default dataset, target and features for a task.
+
+    datasets/milestone3/ is the original layout. datasets/ is git-ignored apart
+    from the four domain folders, so when that folder is absent the committed
+    domain dataset for the task is used instead.
+    """
+    if task not in CONFIG: raise ValueError('Unknown task')
+    filename, target, features = CONFIG[task]
+    path = DATA / filename
+    if path.exists(): return pd.read_csv(path), target, features
+    alt = FALLBACK_CONFIG.get(task)
+    if not alt: raise FileNotFoundError(f'No default dataset for {task}')
+    relative, target, features = alt
+    alt_path = ROOT / relative
+    if not alt_path.exists(): raise FileNotFoundError(f'No default dataset for {task}: {alt_path}')
+    return pd.read_csv(alt_path), target, features
+
 def prep(x):
     nums=x.select_dtypes(include='number').columns.tolist(); cats=[c for c in x if c not in nums]
     return ColumnTransformer([('numeric',Pipeline([('impute',SimpleImputer(strategy='median')),('scale',StandardScaler())]),nums),('categorical',Pipeline([('impute',SimpleImputer(strategy='most_frequent')),('encode',OneHotEncoder(handle_unknown='ignore'))]),cats)])
@@ -31,8 +55,10 @@ def errors(y,p):
 
 def train(task, records=None, target=None, features=None, date_column=None):
     if task not in CONFIG: raise ValueError('Unknown task')
-    filename, default_target, default_features=CONFIG[task]
-    d=(pd.read_csv(DATA/filename) if records is None else pd.DataFrame(records)).drop_duplicates()
+    if records is None: d, default_target, default_features=default_config(task)
+    else:
+        _, default_target, default_features=CONFIG[task]; d=pd.DataFrame(records)
+    d=d.drop_duplicates()
     target=target or default_target; features=features or default_features
     if task!='forecasting' and (not features or target in features or len(set(features))!=len(features)): raise ValueError('Select distinct features excluding target')
     results=[]; candidates=[]; model_id=uuid4().hex
