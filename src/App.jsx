@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Bot,
 } from 'lucide-react';
 
 import { useAuth } from './context/AuthContext';
@@ -21,6 +22,9 @@ import CleaningPage from './pages/CleaningPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import VisualizationPage from './pages/VisualizationPage';
 import MLPage from './pages/MLPage';
+import AIInsightsPage from './pages/AIInsightsPage';
+import ReportsPage from './pages/ReportsPage';
+import SettingsPage from './pages/SettingsPage';
 
 const navigation = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,6 +33,7 @@ const navigation = [
   { id: 'analytics', label: 'Data Profiling & Analytics', icon: BarChart3 },
   { id: 'visualization', label: 'Visualization', icon: Sparkles },
   { id: 'ml', label: 'Machine Learning', icon: BrainCircuit },
+  { id: 'ai-insights', label: 'AI Insights', icon: Bot },
   { id: 'reports', label: 'Reports', icon: FileText },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -40,6 +45,7 @@ const titles = {
   analytics: 'Data Profiling & Analytics',
   visualization: 'Data Visualization',
   ml: 'Machine Learning',
+  'ai-insights': 'AI Insights',
   reports: 'Reports',
   settings: 'Settings',
 };
@@ -53,6 +59,7 @@ const permissions = {
     'analytics',
     'visualization',
     'ml',
+    'ai-insights',
     'reports',
   ],
   Manager: ['dashboard', 'analytics', 'visualization', 'reports'],
@@ -60,7 +67,7 @@ const permissions = {
 };
 
 export default function App() {
-  const { user, role, changeRole, availableRoles } = useAuth();
+  const { role } = useAuth();
 
   const [page, setPage] = useState('dashboard');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -137,48 +144,14 @@ export default function App() {
       case 'ml':
         return <MLPage />;
 
+      case 'ai-insights':
+        return <AIInsightsPage />;
+
       case 'reports':
-        return (
-          <div className="rounded-2xl border bg-white p-8">
-            <FileText className="h-10 w-10 text-indigo-500" />
-            <h2 className="mt-4 text-xl font-bold">Reports</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Report generation integration is pending.
-            </p>
-          </div>
-        );
+        return <ReportsPage />;
 
       case 'settings':
-        return (
-          <div className="max-w-xl rounded-2xl border bg-white p-6">
-            <h2 className="text-xl font-bold">Settings</h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Signed in as {user?.name || 'Demo User'}
-            </p>
-
-            <label className="mt-5 block text-sm font-semibold">
-              Preview user role
-            </label>
-
-            <select
-              value={role}
-              onChange={(e) => {
-                changeRole(e.target.value);
-                setPage('dashboard');
-              }}
-              className="mt-2 w-full rounded-lg border p-3"
-            >
-              {availableRoles.map(r => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-
-            <p className="mt-3 text-xs text-amber-700">
-              Demo role switching only. Backend authentication and authorization
-              are not implemented yet.
-            </p>
-          </div>
-        );
+        return <SettingsPage />;
 
       default:
         return null;

@@ -1,5 +1,7 @@
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+
+import { setActiveRole } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -52,6 +54,10 @@ export function AuthProvider({ children }) {
     name: 'Demo User',
     role: 'Business Analyst',
   });
+
+  useEffect(() => {
+    setActiveRole(user?.role || null);
+  }, [user?.role]);
 
   const login = (name, role) => {
     if (!VALID_ROLES.includes(role)) {
