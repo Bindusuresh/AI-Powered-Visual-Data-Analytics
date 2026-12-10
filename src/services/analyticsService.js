@@ -1,18 +1,44 @@
-// Calls the analytics and visualization endpoints built in the FastAPI backend.
+
 import { postFile } from './api';
 
-export const profileDataset = (file) => postFile('/api/analytics/profile', file);
-export const getStatistics = (file) => postFile('/api/analytics/statistics', file);
-export const getInsights = (file) => postFile('/api/analytics/insights', file);
+// Dataset profiling
+export const profileDataset = (file) =>
+  postFile('/api/analytics/profile', file);
 
-export const getCorrelation = (file, method = 'pearson', threshold = 0.7) =>
-  postFile(`/api/analytics/correlation?method=${method}&threshold=${threshold}`, file);
+// Descriptive statistics
+export const getStatistics = (file) =>
+  postFile('/api/analytics/statistics', file);
 
-export const recommendCharts = (file) => postFile('/api/visualization/recommend', file);
-export const getFilterOptions = (file) => postFile('/api/visualization/filters', file);
+// Business insights
+export const getInsights = (file) =>
+  postFile('/api/analytics/insights', file);
 
-// chart: { chart: 'bar', x: 'Category', y: 'Sales', color: null }
-// filters: e.g. { Region: ['South'], Sales: { min: 100, max: 5000 } }
-// Returns Plotly JSON: <Plot data={fig.data} layout={fig.layout} /> (react-plotly.js)
-export const buildChart = (file, chart, filters) =>
-  postFile('/api/visualization/chart', file, { ...chart, filters });
+// Correlation analysis
+export const getCorrelation = (
+  file,
+  method = 'pearson',
+  threshold = 0.7
+) =>
+  postFile(
+    `/api/analytics/correlation?method=${encodeURIComponent(method)}&threshold=${threshold}`,
+    file
+  );
+
+// Chart recommendations
+export const recommendCharts = (file) =>
+  postFile('/api/visualization/recommend', file);
+
+// Dashboard filter options
+export const getFilterOptions = (file) =>
+  postFile('/api/visualization/filters', file);
+
+// Generate a chart
+// chartOptions: { chart: 'bar', x: 'Category', y: 'Sales', color: null }
+export const buildChart = (file, chartOptions, filters = {}) =>
+  postFile('/api/visualization/chart', file, {
+    chart: chartOptions.chart,
+    x: chartOptions.x,
+    y: chartOptions.y,
+    color: chartOptions.color,
+    filters,
+  });
