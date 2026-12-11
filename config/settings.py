@@ -11,7 +11,7 @@ the default because it has a free tier; OpenAI works the same way.
     OPENAI_API_KEY   OpenAI API key (alternative provider)
     LLM_API_KEY      provider-neutral key, used when the two above are empty
     LLM_PROVIDER     "groq" or "openai" (default: whichever key is set)
-    LLM_MODEL        model name (default: llama-3.3-70b-versatile on Groq,
+    LLM_MODEL        model name (default: openai/gpt-oss-120b on Groq,
                      gpt-4o-mini on OpenAI)
     LLM_BASE_URL     OpenAI-compatible base URL (default: the provider's)
     LLM_TIMEOUT      request timeout in seconds (default: 60)
@@ -21,7 +21,7 @@ import os
 PROVIDERS = {
     "groq": {
         "base_url": "https://api.groq.com/openai/v1",
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "key_env": "GROQ_API_KEY",
     },
     "openai": {
