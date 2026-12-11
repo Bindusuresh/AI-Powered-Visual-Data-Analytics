@@ -52,7 +52,7 @@ export GROQ_API_KEY=gsk_...
 | `OPENAI_API_KEY` | OpenAI key (alternative provider) | none |
 | `LLM_API_KEY` | provider-neutral key, used if both above are empty | none |
 | `LLM_PROVIDER` | `groq` or `openai` | whichever key is set |
-| `LLM_MODEL` | model name | `llama-3.3-70b-versatile` (Groq), `gpt-4o-mini` (OpenAI) |
+| `LLM_MODEL` | model name | `openai/gpt-oss-120b` (Groq), `gpt-4o-mini` (OpenAI) |
 | `LLM_BASE_URL` | any OpenAI-compatible base URL | the provider's |
 | `LLM_TIMEOUT` | request timeout in seconds | `60` |
 
