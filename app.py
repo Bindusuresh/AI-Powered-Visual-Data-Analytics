@@ -126,16 +126,14 @@ upload = st.Page(
     url_path="upload"
 )
 
+
 cleaning = st.Page(
-    make_placeholder(
-        "Data Cleaning",
-        "Clean missing values, duplicates and inconsistent data.",
-        "🧹"
-    ),
+    "pages/cleaning.py",
     title="Cleaning",
     icon="🧹",
     url_path="cleaning"
 )
+
 
 profiling = st.Page(
     make_placeholder(

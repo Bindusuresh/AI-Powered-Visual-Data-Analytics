@@ -142,6 +142,22 @@ CUSTOM_CSS = """
         border-radius: 8px 8px 0px 0px;
         font-weight: 500;
     }
+    .stTabs [data-baseweb="tab"] {
+    color: #1f2937 !important;
+    background-color: #e5e7eb !important;
+}
+
+.stTabs [data-baseweb="tab"] p {
+    color: #1f2937 !important;
+}
+
+.stTabs [data-baseweb="tab"][aria-selected="true"] {
+    background-color: #2563eb !important;
+}
+
+.stTabs [data-baseweb="tab"][aria-selected="true"] p {
+    color: white !important;
+}
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -207,6 +223,22 @@ def load_sample_dataset():
 
 
 init_session_state()
+
+# Receive dataset uploaded by Member 2
+if st.session_state.get("uploaded_df") is not None:
+    uploaded_df = st.session_state["uploaded_df"]
+
+    if (
+        st.session_state.get("original_df") is None
+        or st.session_state.get("uploaded_filename")
+        != st.session_state.get("cleaning_filename")
+    ):
+        st.session_state["original_df"] = uploaded_df.copy(deep=True)
+        st.session_state["cleaned_df"] = uploaded_df.copy(deep=True)
+        st.session_state["cleaning_history"] = []
+        st.session_state["cleaning_filename"] = (
+            st.session_state.get("uploaded_filename")
+        )
 
 
 # ----------------------------------------------------------------------------
