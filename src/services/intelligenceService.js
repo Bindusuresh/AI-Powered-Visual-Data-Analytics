@@ -17,3 +17,41 @@ export const detectAnomalies = (file, { method = 'isolation_forest', contaminati
 // Compare Isolation Forest with Local Outlier Factor on the same dataset
 export const compareAnomalyMethods = (file, contamination = 0.05) =>
   postFile('/api/intelligence/anomalies/compare', file, { contamination });
+
+import { getJson, postFile, request } from './api';
+
+// Existing functions remain unchanged.
+
+// Get saved ML models
+export const getExplainableModels = () =>
+  getJson('/api/ml/models');
+
+// Get global feature importance
+export const explainGlobal = (modelId, file = null) => {
+  const form = new FormData();
+
+  form.append('model_id', modelId);
+  form.append('max_rows', '200');
+
+  if (file) {
+    form.append('file', file);
+  }
+
+  return request('/api/intelligence/explain/global', {
+    method: 'POST',
+    body: form,
+  });
+};
+
+// Explain one individual prediction
+export const explainPrediction = (modelId, record) => {
+  const form = new FormData();
+
+  form.append('model_id', modelId);
+  form.append('record', JSON.stringify(record));
+
+  return request('/api/intelligence/explain/prediction', {
+    method: 'POST',
+    body: form,
+  });
+};
