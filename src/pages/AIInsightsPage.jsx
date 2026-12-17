@@ -417,7 +417,7 @@ export default function AIInsightsPage() {
                       <tr key={index} className="border-t">
                         {(anomalies.columns || []).map((column) => (
                           <td key={column} className="px-2 py-1">
-                            {String(record[column] ?? '')}
+                           {String(record.values?.[column] ?? '')}
                           </td>
                         ))}
                       </tr>
