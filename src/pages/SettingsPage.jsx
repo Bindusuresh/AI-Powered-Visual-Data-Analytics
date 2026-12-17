@@ -225,7 +225,6 @@ export default function SettingsPage() {
                   ['Provider', llm.provider],
                   ['Model', llm.model],
                   ['Base URL', llm.base_url],
-                  ['API key variable', llm.api_key_env],
                   ['Agent tools', llm.tools],
                   ['Anomaly methods', (anomaly.methods || []).join(', ')],
                 ].map(([label, value]) => (
