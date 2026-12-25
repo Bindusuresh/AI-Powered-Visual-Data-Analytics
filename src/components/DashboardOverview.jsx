@@ -65,11 +65,11 @@ function ChartCard({ chart }) {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="value" stroke="#4f46e5" dot={false} strokeWidth={2} />
+              <Line type="monotone" dataKey="value" stroke="#4f46e5" dot={false} strokeWidth={2} isAnimationActive={false} />
             </LineChart>
           ) : chart.chart === 'pie' ? (
             <PieChart>
-              <Pie data={data} dataKey="value" nameKey="name" outerRadius={80} label>
+              <Pie data={data} dataKey="value" nameKey="name" outerRadius={80} label isAnimationActive={false}>
                 {data.map((entry, index) => (
                   <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                 ))}
@@ -83,7 +83,7 @@ function ChartCard({ chart }) {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} angle={-20} textAnchor="end" height={60} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="value" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="value" fill="#4f46e5" radius={[6, 6, 0, 0]} isAnimationActive={false} />
             </BarChart>
           )}
         </ResponsiveContainer>
@@ -92,9 +92,16 @@ function ChartCard({ chart }) {
   );
 }
 
+function domainFromUrl(fallback) {
+  // ?domain=finance opens the dashboard on that domain, which is handy for a
+  // demonstration link or a screenshot.
+  const requested = new URLSearchParams(window.location.search).get('domain');
+  return requested || fallback;
+}
+
 export default function DashboardOverview({ initialDomain = 'retail' }) {
   const [datasets, setDatasets] = useState([]);
-  const [domain, setDomain] = useState(initialDomain);
+  const [domain, setDomain] = useState(() => domainFromUrl(initialDomain));
   const [payload, setPayload] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
