@@ -157,13 +157,84 @@ def test_aggregate_group_by_ascending(retail):
 
 
 def test_aggregate_month_bucket_is_chronological(finance):
+    """A time series: the caller asks for chronological order with sort='asc'."""
     out = agg(finance, metric="sum", column="Amount_INR",
-              date_column="Transaction_Date", date_bucket="month", limit=100)
+              date_column="Transaction_Date", date_bucket="month", sort="asc", limit=100)
     months = pd.to_datetime(finance["Transaction_Date"]).dt.strftime("%Y-%m")
     expected = finance.groupby(months)["Amount_INR"].sum().sort_index()
     assert [row["period"] for row in out["rows"]] == list(expected.index)
+    assert out["sorted_by"] == "period"
     assert [row["value"] for row in out["rows"]] == pytest.approx(
         [round(float(v), 6) for v in expected.values])
+
+
+def _monthly_frame():
+    """Fourteen months whose revenue grows, so the best months are the last ones."""
+    months = pd.date_range("2025-01-01", periods=14, freq="MS")
+    return pd.DataFrame({
+        "Date": months.strftime("%Y-%m-%d"),
+        "Revenue": [float(i + 1) * 100 for i in range(len(months))],
+    })
+
+
+def test_aggregate_top_n_over_a_group_without_sort_returns_the_highest_values():
+    """"Top 2 teams by score" must rank, not keep the first rows in the frame."""
+    df = pd.DataFrame({"Team": ["A", "B", "C", "D"], "Score": [1.0, 40.0, 20.0, 30.0]})
+    out = agg(df, metric="sum", column="Score", group_by="Team", limit=2)
+    assert [row["Team"] for row in out["rows"]] == ["B", "D"]
+    assert [row["value"] for row in out["rows"]] == [40.0, 30.0]
+    assert out["sorted_by"] == "value" and out["sorted"] == "desc"
+    assert out["truncated"] is True
+
+
+def test_aggregate_top_n_over_a_month_bucket_without_sort_returns_the_best_months():
+    """The bug: default limit 10 plus an ascending period sort returned the
+    ten earliest months, which looked like a correct answer."""
+    df = _monthly_frame()
+    out = agg(df, metric="sum", column="Revenue", date_column="Date", date_bucket="month")
+    periods = [row["period"] for row in out["rows"]]
+    values = [row["value"] for row in out["rows"]]
+    assert out["group_count"] == 14
+    assert out["returned"] == 10
+    assert out["sorted_by"] == "value"
+    assert values == sorted(values, reverse=True)
+    assert values[0] == 1400.0
+    assert periods == ["2026-02", "2026-01", "2025-12", "2025-11", "2025-10",
+                       "2025-09", "2025-08", "2025-07", "2025-06", "2025-05"]
+    assert "2025-01" not in periods
+    assert out["truncated"] is True and "10 of 14" in out["note"]
+
+
+def test_aggregate_date_bucket_explicit_desc_is_reverse_chronological():
+    out = agg(_monthly_frame(), metric="sum", column="Revenue",
+              date_column="Date", date_bucket="month", sort="desc", limit=3)
+    assert [row["period"] for row in out["rows"]] == ["2026-02", "2026-01", "2025-12"]
+    assert out["sorted_by"] == "period"
+
+
+def test_aggregate_explicit_sort_and_limit_still_win(retail):
+    out = agg(retail, metric="sum", column="Sales", group_by="Region", sort="desc", limit=1)
+    expected = retail.groupby("Region")["Sales"].sum().sort_values(ascending=False)
+    assert out["rows"][0]["Region"] == expected.index[0]
+    assert out["returned"] == 1 and out["sorted"] == "desc"
+    assert out["note"]
+
+
+def test_aggregate_bucket_and_group_default_ranks_by_value(shipments):
+    out = agg(shipments, metric="sum", column="Freight_Cost", date_column="Order_Date",
+              date_bucket="quarter", group_by="Region", limit=5)
+    values = [row["value"] for row in out["rows"]]
+    assert values == sorted(values, reverse=True)
+    assert out["sorted_by"] == "value"
+
+
+def test_aggregate_schema_tells_the_model_the_defaults():
+    schema = next(s for s in tool_schemas() if s["name"] == "aggregate")
+    properties = schema["parameters"]["properties"]
+    assert "default 10" in properties["limit"]["description"]
+    assert "highest values first" in properties["sort"]["description"]
+    assert "chronological" in properties["sort"]["description"]
+    assert "limit" in schema["description"] and "sort='asc'" in schema["description"]
 
 
 def test_aggregate_date_range_filter_on_a_string_date_column(finance):
