@@ -3,7 +3,7 @@
 The agent needs an external LLM, so these tests cover everything that runs
 without one: the tool registry it can reach, the dataset context it sends, the
 503 the API answers when no key is configured, and the guarantee that it can
-only call the eight approved tools.
+only call the nine approved tools.
 Run: python -m pytest tests/test_ai_assistant.py
 """
 import io
@@ -27,6 +27,7 @@ DATASETS = {
     "inventory": "datasets/inventory/inventory_management.csv",
 }
 APPROVED = {
+    "aggregate",
     "profile_dataset",
     "descriptive_statistics",
     "correlation_analysis",

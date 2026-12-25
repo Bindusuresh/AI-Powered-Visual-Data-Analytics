@@ -6,13 +6,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.app.api import ai_assistant, intelligence
+from backend.app.api import agent_tools, ai_assistant, intelligence
 
 
 @pytest.fixture()
 def client() -> TestClient:
     app = FastAPI()
     app.include_router(ai_assistant.router)
+    app.include_router(agent_tools.router)
     app.include_router(intelligence.router)
     return TestClient(app)
 
@@ -37,7 +38,7 @@ def upload(csv_bytes: bytes):
 def test_status_endpoints(client):
     agent_status = client.get("/api/agent/status").json()
     assert "configured" in agent_status
-    assert agent_status["tools"] == 8
+    assert agent_status["tools"] == 9
     intelligence_status = client.get("/api/intelligence/status").json()
     assert "isolation_forest" in intelligence_status["anomaly_methods"]
     assert isinstance(intelligence_status["shap_available"], bool)
@@ -110,3 +111,17 @@ def test_main_registers_every_router():
         "/api/analytics/domain/kpis",
     ):
         assert expected in paths, f"{expected} is not registered"
+
+
+def test_aggregate_tool_endpoint(client, csv_bytes):
+    """A business question needs a real total, not just a description of the data."""
+    response = client.post(
+        "/api/agent/tools/call",
+        files=upload(csv_bytes),
+        data={"tool": "aggregate", "arguments": '{"metric": "sum", "column": "amount"}'},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["tool"] == "aggregate"
+    assert body["result"]["value"] == pytest.approx(2000.0)
+    assert body["result"]["matched_rows"] == 12

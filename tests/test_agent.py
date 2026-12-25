@@ -43,7 +43,7 @@ def test_status_without_key(monkeypatch):
     status = agent.status()
     assert status["configured"] is False
     assert status["ready"] is False
-    assert status["tools"] == 8
+    assert status["tools"] == 9
     assert "api_key" not in status, "status must never expose the key"
 
 
@@ -141,3 +141,30 @@ def test_dataset_context_lists_columns(with_key, frame):
     for column in frame.columns:
         assert column in context
     assert "retail" in context.lower()
+
+def test_agent_can_answer_an_aggregate_question(with_key, frame, monkeypatch):
+    """End to end: the agent now computes a real total instead of refusing."""
+    calls = []
+
+    def fake_chat(messages, tools=None):
+        calls.append(messages)
+        if len(calls) == 1:
+            assert any(tool["name"] == "aggregate" for tool in tools)
+            return reply(tool_calls=[
+                tool_call("aggregate", '{"metric": "sum", "column": "Sales"}')
+            ])
+        return reply("Total sales are 343,300.")
+
+    monkeypatch.setattr(agent, "_chat", fake_chat)
+    result = agent.answer_question(frame, "What are total sales?")
+
+    assert result["steps"] == [
+        {"tool": "aggregate", "arguments": {"metric": "sum", "column": "Sales"}, "ok": True}
+    ]
+    total = str(round(float(frame["Sales"].sum()), 6))
+    assert total in result["evidence"][0]["result"]
+    assert result["answer"] == "Total sales are 343,300."
+
+
+def test_system_prompt_points_at_the_aggregate_tool():
+    assert "aggregate" in agent.SYSTEM_PROMPT

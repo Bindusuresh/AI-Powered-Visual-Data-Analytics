@@ -30,6 +30,7 @@ or an unreadable CSV, `404` for an unknown tool.
 | Tool | What it returns |
 |---|---|
 | `profile_dataset` | Shape, data quality, missing values, per-column types |
+| `aggregate` | One aggregate (sum, mean, count, median, min, max) over the whole table, a filtered subset, a column group or a date bucket (`metric`, `column`, `group_by`, `filters`, `date_column`, `date_bucket`, `distinct`, `sort`, `limit`) |
 | `descriptive_statistics` | Mean, median, std, quartiles, skew, outliers per numeric column |
 | `correlation_analysis` | Correlation matrix + strongly correlated pairs (`method`, `threshold`) |
 | `domain_kpis` | KPIs and insights for the detected business domain (`domain` = auto/retail/finance/inventory/supply_chain) |
@@ -37,6 +38,15 @@ or an unreadable CSV, `404` for an unknown tool.
 | `build_chart` | A chart as Plotly JSON, ready to render (`chart`, `x`, `y`, `color`, `filters`) |
 | `generate_insights` | Plain-language insights about the dataset |
 | `available_filters` | The interactive filter controls available per column |
+
+Example (agent answers "what were total sales in the North region?"):
+
+```
+curl -F "file=@datasets/retail/sample_sales.csv" \
+     -F "tool=aggregate" \
+     -F 'arguments={"metric":"sum","column":"Sales","filters":{"Region":["North"]}}' \
+     http://localhost:8000/api/agent/tools/call
+```
 
 Example (agent answers "what is the monthly revenue trend?" with a real chart):
 

@@ -1,7 +1,7 @@
 """AI Agent endpoints (Member 6).
 
 The agent answers a natural-language question about an uploaded dataset using
-an external LLM and the eight approved analytical tools. The API key is read
+an external LLM and the nine approved analytical tools. The API key is read
 from the environment only; without it these routes answer 503 and the rest of
 the platform keeps working.
 """
