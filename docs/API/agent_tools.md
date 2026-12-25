@@ -39,6 +39,12 @@ or an unreadable CSV, `404` for an unknown tool.
 | `generate_insights` | Plain-language insights about the dataset |
 | `available_filters` | The interactive filter controls available per column |
 
+`aggregate` ranks grouped and bucketed rows by the aggregated value, highest first, and cuts
+them to `limit` rows (default 10, max 100), so a top-N question returns the best groups. Pass
+`sort` to override the direction: with `date_column` and `date_bucket`, `sort="asc"` returns the
+periods chronologically for a time series. The result says which ordering it used
+(`sorted_by`: `value` or `period`) and flags a shortened list (`truncated`, plus a `note`).
+
 Example (agent answers "what were total sales in the North region?"):
 
 ```

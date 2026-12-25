@@ -193,6 +193,11 @@ def _tool_aggregate(df: pd.DataFrame, args: dict) -> dict:
     Optional simple filters, grouping by one column, date buckets, sort and
     limit. This is the primitive most business questions need: "total revenue
     last quarter", "average order value by region", "top 3 products".
+
+    Grouped and bucketed rows come back ranked by the aggregated value, highest
+    first, unless the caller passes sort; sort="asc" on a date bucket returns
+    the periods chronologically. The limit defaults to 10, so a top-N call only
+    has to give the N.
     """
     metric = str(args.get("metric", "sum")).lower()
     if metric not in _AGGREGATIONS:
@@ -269,12 +274,21 @@ def _tool_aggregate(df: pd.DataFrame, args: dict) -> dict:
         }
 
     series = _grouped_aggregate(frame, groups, column, metric, distinct)
-    if bucket:
+    # A ranking question ("top 3 months by revenue") and a time series ("monthly
+    # revenue trend") can arrive with the same arguments, so the default has to
+    # be the one that is right for a ranking: the highest values first. The old
+    # default sorted date buckets by period ascending, so a call that left out
+    # sort and limit returned the ten earliest buckets and looked like a valid
+    # answer. A caller who wants a time series asks for it with sort="asc" on a
+    # date bucket, which still returns the periods in chronological order.
+    if bucket and order:
         series = series.sort_index(ascending=order != "desc")
         ascending = order != "desc"
+        sorted_by = "period"
     else:
-        ascending = order == "asc" if order else False
-        series = series.sort_values(ascending=ascending)
+        ascending = order == "asc"
+        series = series.sort_values(ascending=ascending, kind="stable")
+        sorted_by = "value"
     group_count = int(len(series))
     limit = args.get("limit")
     limit = 10 if limit is None else max(1, min(int(limit), _MAX_GROUP_ROWS))
@@ -286,17 +300,36 @@ def _tool_aggregate(df: pd.DataFrame, args: dict) -> dict:
             row["period" if name == "_period" else name] = _plain(item)
         row["value"] = _plain(value)
         rows.append(row)
-    return {
+    result = {
         "metric": metric,
         "column": column,
         "group_by": ["period" if g == "_period" else g for g in groups],
         "matched_rows": matched,
         "group_count": group_count,
         "returned": len(rows),
+        "limit": limit,
         "sorted": "asc" if ascending else "desc",
+        "sorted_by": sorted_by,
+        "truncated": len(rows) < group_count,
         "rows": rows,
         "filters": filters,
     }
+    # Say what the ordering and the limit did, so a shortened or ranked list is
+    # never mistaken for the whole story.
+    notes = []
+    if len(rows) < group_count:
+        notes.append(
+            f"Returned {len(rows)} of {group_count} groups, ordered by {sorted_by} "
+            f"{'ascending' if ascending else 'descending'}."
+        )
+    if bucket and sorted_by == "value":
+        notes.append(
+            "Rows are ranked by value, highest first; pass sort='asc' for a "
+            "chronological time series."
+        )
+    if notes:
+        result["note"] = " ".join(notes)
+    return result
 
 
 def _tool_insights(df: pd.DataFrame, args: dict) -> dict:
@@ -321,7 +354,10 @@ TOOLS = {
         "description": (
             "Compute one aggregate over the dataset: sum, mean, count, median, min or max, "
             "optionally filtered, grouped by a column, or bucketed by date. Use this for totals, "
-            "averages, counts, top-N rankings and trends over time."
+            "averages, counts, top-N rankings and trends over time. A grouped or bucketed result is "
+            "ranked by the aggregated value, highest first, and cut to `limit` rows (default 10, "
+            "max 100), so pass `sort` and `limit` yourself: give the N you want for a top-N question, "
+            "and pass sort='asc' on a date bucket when you want a chronological time series."
         ),
         "parameters": {
             "type": "object",
@@ -341,9 +377,14 @@ TOOLS = {
                 "distinct": {"type": "boolean",
                              "description": "With metric='count', count distinct values of 'column' instead of non-null rows."},
                 "sort": {"type": "string", "enum": ["asc", "desc"],
-                         "description": "Order of grouped rows by value: desc (default) or asc; date buckets default to asc."},
+                         "description": ("Order of the returned rows. Default: desc, the highest values first, "
+                                         "which is what a top-N question wants. With date_column and date_bucket, "
+                                         "asc returns the periods in chronological order (a time series) and desc "
+                                         "in reverse; an explicit sort always overrides the default.")},
                 "limit": {"type": "integer",
-                          "description": "Maximum grouped rows to return (default 10, max 100)."},
+                          "description": ("How many grouped rows to return: default 10, max 100. Rows beyond the "
+                                          "limit are dropped after sorting, so pass the N you need for a top-N "
+                                          "question instead of relying on the default.")},
             },
             "required": ["metric"],
         },
