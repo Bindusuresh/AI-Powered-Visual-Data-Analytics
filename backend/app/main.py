@@ -6,6 +6,7 @@ from backend.app.api import (
     agent_tools,
     ai_assistant,
     auth,
+    dashboard,
     datasets,
     domain_analytics,
     intelligence,
@@ -31,6 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(dashboard.router)
 app.include_router(profiling.router)
 app.include_router(visualization.router)
 app.include_router(domain_analytics.router)

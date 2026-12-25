@@ -78,6 +78,12 @@ DEFAULT_ROLE = os.getenv("DEFAULT_USER_ROLE", Role.BUSINESS_ANALYST.value)
 # permission than /api/reports.
 ROUTE_PERMISSIONS = (
     ("/api/agent/chat", AI_USE),
+    ("/api/analytics", ANALYTICS_READ),
+    ("/api/visualization", VISUALIZATION_READ),
+    ("/api/dashboard", VISUALIZATION_READ),
+    ("/api/ml", ML_RUN),
+    ("/api/preprocessing", DATASET_WRITE),
+    ("/api/datasets/validate", DATASET_WRITE),
     ("/api/intelligence/anomalies", AI_USE),
     ("/api/intelligence/explain", AI_USE),
     ("/api/reports/export", REPORT_EXPORT),
