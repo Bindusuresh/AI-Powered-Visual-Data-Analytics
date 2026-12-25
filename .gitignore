@@ -76,3 +76,7 @@ htmlcov/
 
 # Streamlit
 .streamlit/
+
+# Node build output and dependencies
+node_modules/
+dist/

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from './context/AuthContext';
+import DashboardOverview from './components/DashboardOverview';
 
 import UploadPage from './pages/UploadPage';
 import CleaningPage from './pages/CleaningPage';
@@ -126,6 +127,8 @@ export default function App() {
                 Upload Dataset →
               </button>
             </div>
+
+            <DashboardOverview />
           </div>
         );
 

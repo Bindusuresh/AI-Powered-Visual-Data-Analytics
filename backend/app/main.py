@@ -6,6 +6,7 @@ from backend.app.api import (
     agent_tools,
     ai_assistant,
     auth,
+    dashboard,
     datasets,
     domain_analytics,
     intelligence,
@@ -26,11 +27,20 @@ app.middleware("http")(enforce_route_permission)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # React dev servers
+    # React dev server, preview server and the loopback spellings, so the app
+    # works whether it is opened as localhost or 127.0.0.1.
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
+        "http://localhost:3000",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(dashboard.router)
 app.include_router(profiling.router)
 app.include_router(visualization.router)
 app.include_router(domain_analytics.router)
