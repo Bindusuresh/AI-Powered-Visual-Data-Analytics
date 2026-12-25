@@ -2,7 +2,7 @@
 
 The agent talks to an external LLM through an OpenAI-compatible chat
 completions API, configured only through environment variables (see
-config/settings.py). It can act only through the eight approved analytical
+config/settings.py). It can act only through the nine approved analytical
 tools in modules.visualization.agent_tools: the model chooses a tool and
 arguments, the backend runs a fixed function on the dataset, and the tool
 result goes back to the model. The dataset itself is never uploaded to the
@@ -37,6 +37,9 @@ SYSTEM_PROMPT = """You are INSIGHT 360's analytical agent. You answer business q
 Rules:
 1. Act only through the tools you are given. Never invent a column, a figure or a chart.
 2. Call a tool before you state any number. Every number in your answer must come from a tool result.
+   For a total, average, count, median, minimum, maximum, top-N ranking or trend over time, call
+   `aggregate` with the metric, column, filters and grouping the question needs. For a question
+   about a period (a month, quarter or year), pass date_column and date_bucket.
 3. Use the exact column names from the dataset schema you were given.
 4. If the tools cannot answer the question, say what is missing instead of guessing.
 5. Keep the answer short: two to four sentences, then the key figures as a short list.

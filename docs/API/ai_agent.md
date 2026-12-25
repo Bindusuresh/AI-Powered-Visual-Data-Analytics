@@ -1,7 +1,7 @@
 # AI Agent API (Member 6)
 
 The agent answers natural-language questions about an uploaded dataset. It never
-runs code or SQL: it chooses one of eight approved analytical tools, the backend
+runs code or SQL: it chooses one of nine approved analytical tools, the backend
 runs that tool on the dataset, and the model writes its answer from the tool
 results. Answers come back with the tool calls behind them.
 
@@ -29,7 +29,7 @@ Without a key every other feature still works and these routes answer `503`.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/agent/status` | configured?, model, tool count |
-| GET | `/api/agent/tools` | function-calling schemas for the eight tools |
+| GET | `/api/agent/tools` | function-calling schemas for the nine tools |
 | POST | `/api/agent/tools/call` | run one approved tool on an uploaded CSV |
 | POST | `/api/agent/chat` | ask a question about an uploaded CSV or Excel file |
 

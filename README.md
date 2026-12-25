@@ -12,7 +12,7 @@ inventory and supply chain.
 | Data upload and cleaning | CSV/Excel upload, validation, missing values, duplicates, type conversion, dataset metadata | `pages/upload.py`, `pages/cleaning.py`, `modules/data_processing/`, `modules/dataset_management/` |
 | Analytics and visualisation | Data profiling, descriptive statistics, correlation heatmap, domain KPIs, plain-language insights, chart recommendations, interactive filters | `modules/analytics/`, `modules/visualization/`, `pages/dashboard.py` |
 | Predictive analytics | Regression, classification, clustering and forecasting with model comparison (MAE, MSE, RMSE, R2, accuracy, precision, recall, F1, silhouette, MAPE) | `modules/machine_learning/engine.py`, `pages/prediction.py` |
-| AI Agent | Natural-language questions answered through eight approved analytical tools, with the tool calls shown | `modules/ai/agent.py`, `pages/ai_assistant.py` |
+| AI Agent | Natural-language questions answered through nine approved analytical tools, with the tool calls shown | `modules/ai/agent.py`, `pages/ai_assistant.py` |
 | Anomaly detection | Isolation Forest and Local Outlier Factor, each flagged record explained | `modules/ai/anomaly_detection.py` |
 | Explainable AI | SHAP feature importance and single-prediction explanations | `modules/ai/explainability.py`, `pages/insights.py` |
 
@@ -60,7 +60,7 @@ To use OpenAI instead: set `OPENAI_API_KEY` and `LLM_PROVIDER=openai`.
 Without any key the AI Assistant page explains what to set and the rest of the
 platform works normally.
 
-The agent cannot run code or SQL. It selects one of eight approved tools
+The agent cannot run code or SQL. It selects one of nine approved tools
 (`profile_dataset`, `descriptive_statistics`, `correlation_analysis`,
 `domain_kpis`, `recommend_charts`, `build_chart`, `generate_insights`,
 `available_filters`), the backend runs it on the active dataset, and the answer
@@ -97,7 +97,7 @@ tests/                     pytest suite
 
 - `docs/API/ai_agent.md` - AI Agent endpoints and configuration
 - `docs/API/intelligence.md` - anomaly detection and explainability endpoints
-- `docs/API/agent_tools.md` - the eight approved analytical tools
+- `docs/API/agent_tools.md` - the nine approved analytical tools
 - `docs/architecture.md`, `docs/testing.md`, `docs/milestones.md`
 
 ## Known limitations
