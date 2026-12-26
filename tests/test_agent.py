@@ -168,3 +168,57 @@ def test_agent_can_answer_an_aggregate_question(with_key, frame, monkeypatch):
 
 def test_system_prompt_points_at_the_aggregate_tool():
     assert "aggregate" in agent.SYSTEM_PROMPT
+
+
+def test_empty_completion_is_retried_once(with_key, frame, monkeypatch):
+    """An empty model reply is asked again, and the retry's answer is returned."""
+    calls = []
+
+    def fake_chat(messages, tools=None):
+        calls.append(messages)
+        if len(calls) == 1:
+            return reply()  # a 200 response with no answer text
+        return reply("Laptop has the highest sales.")
+
+    monkeypatch.setattr(agent, "_chat", fake_chat)
+    result = agent.answer_question(frame, "Which product has the highest sales?")
+
+    assert result["answer"] == "Laptop has the highest sales."
+    assert len(calls) == 2, "an empty completion is retried exactly once"
+    # the retry tells the model its previous reply was empty
+    assert calls[1][-1]["role"] == "user"
+    assert "empty" in calls[1][-1]["content"].lower()
+
+
+def test_empty_completion_returns_an_error_not_an_empty_answer(with_key, frame, monkeypatch):
+    """Two empty replies in a row fail the request instead of returning ""."""
+    calls = []
+
+    def fake_chat(messages, tools=None):
+        calls.append(messages)
+        return reply("   \n  ")  # whitespace only
+
+    monkeypatch.setattr(agent, "_chat", fake_chat)
+    with pytest.raises(agent.LLMEmptyResponse) as error:
+        agent.answer_question(frame, "Which product has the highest sales?")
+
+    assert "no answer" in str(error.value).lower()
+    assert len(calls) == 2, "one retry, then the request fails"
+
+
+def test_empty_answer_after_tool_calls_is_an_error(with_key, frame, monkeypatch):
+    """Tool calls that finish with no answer text are an error, not a blank success."""
+    calls = []
+
+    def fake_chat(messages, tools=None):
+        calls.append(messages)
+        if len(calls) == 1:
+            return reply(tool_calls=[tool_call("profile_dataset", "{}")])
+        return reply()
+
+    monkeypatch.setattr(agent, "_chat", fake_chat)
+    with pytest.raises(agent.LLMEmptyResponse):
+        agent.answer_question(frame, "Profile this dataset")
+
+    # the tool really ran before the empty answer
+    assert any(message["role"] == "tool" for message in calls[-1])

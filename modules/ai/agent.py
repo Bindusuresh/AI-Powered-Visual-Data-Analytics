@@ -31,6 +31,11 @@ from modules.visualization.agent_tools import call_tool, tool_schemas
 MAX_STEPS = 6
 MODEL_RESULT_CHARS = 4000
 PREVIEW_CHARS = 600
+EMPTY_ANSWER_RETRY = (
+    "Your last reply was empty. Answer the user's question now, using the tool "
+    "results above, in two to four sentences. If the tools cannot answer it, "
+    "say what is missing."
+)
 
 SYSTEM_PROMPT = """You are INSIGHT 360's analytical agent. You answer business questions about one uploaded dataset.
 
@@ -61,6 +66,15 @@ class LLMNotConfigured(AgentError):
 
 class LLMRequestError(AgentError):
     """The LLM API could not be reached or returned an error."""
+
+
+class LLMEmptyResponse(LLMRequestError):
+    """The LLM returned a completion with no answer text.
+
+    A 200 response whose message is empty is not an answer. Without this guard
+    the API would send back an empty success and the user would see a blank
+    answer with no error, so the agent retries once and then raises this.
+    """
 
 
 def status() -> dict:
@@ -106,6 +120,27 @@ def _preview(value, limit: int = PREVIEW_CHARS) -> str:
 def _clip(value, limit: int = MODEL_RESULT_CHARS) -> str:
     text = json.dumps(value, default=str)
     return text if len(text) <= limit else text[: limit - 1] + "…(truncated)"
+
+
+def _answer_text(message: dict) -> str:
+    """The answer text of a completion, or "" when the model returned none."""
+    content = message.get("content")
+    return content.strip() if isinstance(content, str) else ""
+
+
+def _retry_empty_completion(messages: list):
+    """Ask once more after an empty completion; raise if it is empty again."""
+    messages.append({"role": "assistant", "content": ""})
+    messages.append({"role": "user", "content": EMPTY_ANSWER_RETRY})
+    message, usage = _chat(messages, tool_schemas())
+    calls = message.get("tool_calls") or []
+    answer = _answer_text(message)
+    if not calls and not answer:
+        raise LLMEmptyResponse(
+            "The model returned no answer. The question was not answered; "
+            "please try again."
+        )
+    return message, usage, calls, answer
 
 
 def _chat(messages: list, tools: list = None):
@@ -174,9 +209,12 @@ def answer_question(df: pd.DataFrame, question: str, max_steps: int = MAX_STEPS)
     for _ in range(steps_allowed):
         message, usage = _chat(messages, tool_schemas())
         calls = message.get("tool_calls") or []
+        answer = _answer_text(message)
+        if not calls and not answer:
+            message, usage, calls, answer = _retry_empty_completion(messages)
         if not calls:
             return {
-                "answer": (message.get("content") or "").strip(),
+                "answer": answer,
                 "steps": steps,
                 "evidence": evidence,
                 "charts": charts,

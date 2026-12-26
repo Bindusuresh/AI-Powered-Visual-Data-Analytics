@@ -139,3 +139,26 @@ def test_empty_question_is_rejected(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "test-key-not-used")
     with pytest.raises(ValueError):
         agent.answer_question(pd.DataFrame({"a": [1, 2]}), "   ")
+
+
+def test_chat_endpoint_reports_an_empty_model_answer(client, monkeypatch):
+    """An empty completion is a clear error to the client, never an empty success."""
+    monkeypatch.setenv("LLM_API_KEY", "test-key-not-used")
+
+    def empty_chat(messages, tools=None):
+        return {"role": "assistant", "content": ""}, {}
+
+    monkeypatch.setattr(agent, "_chat", empty_chat)
+    frame = pd.read_csv(ROOT / DATASETS["retail"])
+    buffer = io.BytesIO()
+    frame.to_csv(buffer, index=False)
+
+    response = client.post(
+        "/api/agent/chat",
+        files={"file": ("sales.csv", buffer.getvalue(), "text/csv")},
+        data={"question": "Which category sells best?"},
+    )
+
+    assert response.status_code == 502
+    assert "no answer" in response.json()["detail"].lower()
+    assert "answer" not in response.json()
