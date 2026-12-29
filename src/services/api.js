@@ -89,3 +89,8 @@ export async function postJson(path, data) {
     body: JSON.stringify(data),
   });
 }
+
+
+export function getActiveRole() {
+  return activeRole;
+}
