@@ -135,12 +135,14 @@ export default function App() {
               <p className="mt-2 text-sm text-indigo-100">
                 Upload a dataset and explore its statistics and insights.
               </p>
-              <button
-                onClick={() => navigate('upload')}
-                className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700"
-              >
-                Upload Dataset →
-              </button>
+              {allowedPages.includes('upload') && (
+                <button
+                  onClick={() => navigate('upload')}
+                  className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700"
+                >
+                  Upload Dataset →
+                </button>
+              )}
             </div>
 
             <DashboardOverview />
