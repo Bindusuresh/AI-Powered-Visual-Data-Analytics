@@ -13,6 +13,7 @@ import {
   X,
   ShieldCheck,
   Bot,
+  LogOut,
 } from 'lucide-react';
 
 import { useAuth } from './context/AuthContext';
@@ -26,6 +27,7 @@ import MLPage from './pages/MLPage';
 import AIInsightsPage from './pages/AIInsightsPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
+import LoginPage from './pages/LoginPage';
 
 const navigation = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -68,10 +70,23 @@ const permissions = {
 };
 
 export default function App() {
-  const { role } = useAuth();
+  const { user, role, loading, logout } = useAuth();
 
   const [page, setPage] = useState('dashboard');
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+        Restoring your session...
+      </div>
+    );
+  }
+
+  // Signed-out visitors only ever see the login page.
+  if (!user) {
+    return <LoginPage />;
+  }
 
   const allowedPages = permissions[role] || [];
 
@@ -221,8 +236,18 @@ export default function App() {
         <div className="border-t p-4">
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <ShieldCheck size={17} className="text-green-600" />
-            Current role: {role}
+            <span className="truncate">
+              {user.fullName || user.username} · {role}
+            </span>
           </div>
+
+          <button
+            onClick={logout}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100"
+          >
+            <LogOut size={14} />
+            Sign out
+          </button>
         </div>
       </aside>
 
@@ -238,9 +263,19 @@ export default function App() {
             <h2 className="font-bold">{titles[page]}</h2>
           </div>
 
-          <span className="hidden rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 sm:block">
-            {role}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 sm:block">
+              {user.username} · {role}
+            </span>
+
+            <button
+              onClick={logout}
+              title="Sign out"
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
         </header>
 
         <div className="mx-auto max-w-7xl space-y-5 p-5 sm:p-8">

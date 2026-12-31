@@ -80,3 +80,6 @@ htmlcov/
 # Node build output and dependencies
 node_modules/
 dist/
+
+# Local user store (accounts and sessions)
+data/

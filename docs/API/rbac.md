@@ -1,7 +1,22 @@
-# Roles and permissions
+# Roles, permissions and sign-in
 
-Member 2 (Milestone 3). The API authorises by role; the React client sends the
-signed-in user's role in the `X-User-Role` header on every request.
+Member 2 (Milestone 3, extended with real authentication). The API authorises
+by role, and the role comes from the signed-in account: the React client sends
+a session token, never a role.
+
+## Demo accounts
+
+Seeded on first start into `data/insight360.db` (see
+`backend/app/database/models.py`):
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `Admin@123` |
+| Business Analyst | `analyst` | `Analyst@123` |
+| Manager | `manager` | `Manager@123` |
+| Viewer | `viewer` | `Viewer@123` |
+
+## Roles and permissions
 
 | Role | Permissions |
 | --- | --- |
@@ -22,16 +37,35 @@ signed-in user's role in the `X-User-Role` header on every request.
 | `POST /api/ml/train` | ml:run |
 
 A role without the permission gets `403` with a message naming the permission.
-An unknown role gets `400`. When no header is sent the API assumes
-`DEFAULT_USER_ROLE` (Business Analyst by default), so a direct curl or the
-Swagger UI keeps working.
+A request with no token, or with a token that is expired, revoked or unknown,
+gets `401` with `WWW-Authenticate: Bearer`.
 
-## Endpoints
+## Sign-in flow
 
-- `GET /api/auth/roles` - every role with its permissions
-- `GET /api/auth/me` - the role on this request and what it may do
+| Endpoint | What it does |
+| --- | --- |
+| `POST /api/auth/login` | `{"username", "password"}` -> `{access_token, token_type, expires_at, user}` |
+| `POST /api/auth/logout` | invalidates the token on the request |
+| `GET /api/auth/me` | the signed-in account, its role and permissions |
+| `POST /api/auth/password` | `{"current_password", "new_password"}`; signs out the account's other sessions |
+| `GET /api/auth/roles` | the role catalogue (public) |
 
-This is authorisation, not authentication: there is no password, session or
-token behind the header. Wiring a real identity provider would mean resolving
-the role from a signed token in `backend/app/core/security.py:parse_role`; the
-route enforcement above stays the same.
+```bash
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"Admin@123"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+
+curl -s http://127.0.0.1:8000/api/auth/me -H "Authorization: Bearer $TOKEN"
+curl -s http://127.0.0.1:8000/api/settings/status -H "Authorization: Bearer $TOKEN"
+```
+
+## How it is stored
+
+- `users` - one row per account: username, full name, email, role, and the
+  argon2id password hash. Nothing reversible is stored.
+- `sessions` - the SHA-256 digest of each issued token, its owner, expiry and
+  revocation time. A copy of the database file cannot be replayed as a login.
+
+`backend/app/core/security.py` holds the permission matrix and the middleware;
+`backend/app/services/user_store.py` owns users and sessions;
+`backend/app/api/auth.py` exposes the endpoints above.

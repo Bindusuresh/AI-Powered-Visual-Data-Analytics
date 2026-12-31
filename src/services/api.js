@@ -1,12 +1,49 @@
-
 export const API_BASE =
   import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-// The role the API enforces. AuthContext keeps this in step with the session.
-let activeRole = null;
+// Where the session token is kept between page loads.
+const TOKEN_KEY = 'insight360.token';
 
-export function setActiveRole(role) {
-  activeRole = role || null;
+function storage() {
+  try {
+    return window.localStorage;
+  } catch (error) {
+    return null;
+  }
+}
+
+function readStoredToken() {
+  const store = storage();
+  return store ? store.getItem(TOKEN_KEY) : null;
+}
+
+let authToken = readStoredToken();
+let unauthorizedHandler = null;
+
+export function getToken() {
+  return authToken;
+}
+
+export function setToken(token) {
+  authToken = token || null;
+  const store = storage();
+
+  if (!store) return;
+
+  if (authToken) {
+    store.setItem(TOKEN_KEY, authToken);
+  } else {
+    store.removeItem(TOKEN_KEY);
+  }
+}
+
+export function clearToken() {
+  setToken(null);
+}
+
+// AuthContext registers here so a 401 anywhere signs the app out.
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
 }
 
 async function handleResponse(response) {
@@ -16,6 +53,11 @@ async function handleResponse(response) {
   const data = contentType.includes('application/json')
     ? await response.json()
     : await response.text();
+
+  if (response.status === 401) {
+    clearToken();
+    if (unauthorizedHandler) unauthorizedHandler();
+  }
 
   if (!response.ok) {
     const message =
@@ -37,7 +79,7 @@ export async function request(path, options = {}) {
     const response = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers: {
-        ...(activeRole ? { 'X-User-Role': activeRole } : {}),
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
         ...(options.headers || {}),
       },
       signal: controller.signal,
@@ -88,9 +130,4 @@ export async function postJson(path, data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-}
-
-
-export function getActiveRole() {
-  return activeRole;
 }

@@ -7,12 +7,19 @@ from fastapi.testclient import TestClient
 
 from backend.app.main import app
 
-HEADER = "X-User-Role"
+@pytest.fixture()
+def client(admin_headers) -> TestClient:
+    return TestClient(app, headers=admin_headers)
 
 
 @pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+def analyst_headers(demo_headers) -> dict:
+    return demo_headers["Business Analyst"]
+
+
+@pytest.fixture()
+def viewer_headers(demo_headers) -> dict:
+    return demo_headers["Viewer"]
 
 
 @pytest.fixture()
@@ -60,11 +67,11 @@ def test_build_rejects_an_unreadable_upload(client):
     assert response.status_code == 400
 
 
-def test_export_returns_a_csv_download(client, csv_bytes):
+def test_export_returns_a_csv_download(client, analyst_headers, csv_bytes):
     response = client.post(
         "/api/reports/export.csv",
         files={"file": ("data.csv", csv_bytes, "text/csv")},
-        headers={HEADER: "Business Analyst"},
+        headers=analyst_headers,
     )
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/csv")
@@ -74,16 +81,16 @@ def test_export_returns_a_csv_download(client, csv_bytes):
     assert len(lines) == 4
 
 
-def test_viewer_can_read_but_not_export(client, csv_bytes):
+def test_viewer_can_read_but_not_export(client, viewer_headers, csv_bytes):
     read = client.post(
         "/api/reports/build",
         files={"file": ("data.csv", csv_bytes, "text/csv")},
-        headers={HEADER: "Viewer"},
+        headers=viewer_headers,
     )
     assert read.status_code == 200
     export = client.post(
         "/api/reports/export.csv",
         files={"file": ("data.csv", csv_bytes, "text/csv")},
-        headers={HEADER: "Viewer"},
+        headers=viewer_headers,
     )
     assert export.status_code == 403

@@ -1,4 +1,4 @@
-import { API_BASE, getActiveRole, getJson, postFile, request } from './api';
+import { API_BASE, getJson, getToken, postFile, request } from './api';
 
 export const getReportCatalog = () => getJson('/api/reports/catalog');
 
@@ -10,11 +10,11 @@ export async function downloadReportCsv(file) {
   const form = new FormData();
   form.append('file', file);
 
-const role = getActiveRole();
+const token = getToken();
 
 const response = await fetch(`${API_BASE}/api/reports/export.csv`, {
   method: 'POST',
-  headers: role ? { 'X-User-Role': role } : {},
+  headers: token ? { Authorization: `Bearer ${token}` } : {},
   body: form,
 });
   if (!response.ok) {

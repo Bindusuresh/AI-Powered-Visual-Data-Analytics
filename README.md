@@ -29,9 +29,55 @@ streamlit run app.py
 # FastAPI backend (for the React frontend and the API docs)
 uvicorn backend.app.main:app --reload
 # then open http://127.0.0.1:8000/docs
+
+# React dashboard (sign-in page, role-based pages)
+npm install
+npm run dev
+# then open http://localhost:3000
 ```
 
 Python 3.10 or newer. The four sample datasets are in `datasets/`.
+
+## Signing in
+
+The React app opens on a login page. Sign in with one of the demo accounts;
+each role sees a different set of pages and the API enforces the same limits.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `Admin@123` |
+| Business Analyst | `analyst` | `Analyst@123` |
+| Manager | `manager` | `Manager@123` |
+| Viewer | `viewer` | `Viewer@123` |
+
+The accounts are seeded on first start (`backend/app/database/models.py`) into
+`data/insight360.db`. Passwords are stored only as argon2id hashes, never in
+plain text or a reversible form, and an existing account is never overwritten,
+so a password changed in the app survives a restart.
+
+How it works:
+
+1. `POST /api/auth/login` checks the password against the stored hash and
+   returns a session token.
+2. The React app keeps the token and sends it as
+   `Authorization: Bearer <token>` on every request.
+3. The middleware in `backend/app/core/security.py` reads the role from the
+   account behind the token and refuses a route the role may not use with `403`.
+   A request with no valid token gets `401`. The old `X-User-Role` header is
+   ignored.
+4. `POST /api/auth/logout` invalidates the token on the server, and
+   `POST /api/auth/password` changes the password and signs out the account's
+   other sessions.
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `INSIGHT360_DB_PATH` | SQLite file holding users and sessions | `data/insight360.db` |
+| `INSIGHT360_SESSION_TTL_MINUTES` | How long a login token stays valid | `480` (8 hours) |
+| `INSIGHT360_SEED_DEMO_USERS` | Set to `0` to skip the demo accounts | `1` |
+
+Demo accounts are for showing the platform, not for production: change their
+passwords (Settings page or `POST /api/auth/password`) before putting the app
+anywhere public.
 
 ## AI Agent setup
 
@@ -98,10 +144,14 @@ tests/                     pytest suite
 - `docs/API/ai_agent.md` - AI Agent endpoints and configuration
 - `docs/API/intelligence.md` - anomaly detection and explainability endpoints
 - `docs/API/agent_tools.md` - the nine approved analytical tools
+- `docs/API/rbac.md` - roles, permissions and the login flow
 - `docs/architecture.md`, `docs/testing.md`, `docs/milestones.md`
 
 ## Known limitations
 
-- Role-based access control is not implemented (`backend/app/api/auth.py` is a placeholder).
-- The React Reports and Settings pages and the React AI Insights page are not built yet; the Streamlit pages cover the same ground.
+- Logins are handled by the platform itself (argon2 hashes plus server-side
+  sessions), not an external identity provider: there is no email verification,
+  password reset by email, or rate limiting on the login endpoint.
+- The Streamlit app (`streamlit run app.py`) does not use the login system; the
+  role-based pages and sign-in are in the React dashboard and the API.
 - Forecasting uses a naive and a moving-average baseline rather than a seasonal model.

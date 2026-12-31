@@ -1,9 +1,9 @@
 """Role-based access matrix (Member 2: backend integration and API testing).
 
 Every page in the React app maps to a permission, and every permission maps to
-a role. This walks the matrix explicitly: each role against each page's main
-route, so a route that is missing from the middleware shows up as a failing
-cell instead of a hole in the demonstration.
+a role. This walks the matrix explicitly: each role signs in, then calls each
+page's main route, so a route that is missing from the middleware shows up as a
+failing cell instead of a hole in the demonstration.
 Run: python -m pytest tests/test_rbac_matrix.py
 """
 import io
@@ -13,8 +13,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
-
-HEADER = "X-User-Role"
 
 ROUTES = {
     "analytics": ("POST", "/api/analytics/profile", "file"),
@@ -64,7 +62,8 @@ def upload() -> bytes:
 
 
 @pytest.mark.parametrize("role", sorted(ALLOWED))
-def test_every_page_matches_its_role(client, upload, role):
+def test_every_page_matches_its_role(client, upload, demo_headers, role):
+    headers = demo_headers[role]
     for name, (method, path, kind) in ROUTES.items():
         if kind == "file":
             response = client.request(
@@ -72,18 +71,32 @@ def test_every_page_matches_its_role(client, upload, role):
                 path,
                 files={"file": ("data.csv", upload, "text/csv")},
                 data={"question": "rows?"} if name == "agent" else {},
-                headers={HEADER: role},
+                headers=headers,
             )
         elif kind == "json":
-            response = client.request(method, path, json={"task": "regression"}, headers={HEADER: role})
+            response = client.request(method, path, json={"task": "regression"}, headers=headers)
         else:
-            response = client.request(method, path, headers={HEADER: role})
+            response = client.request(method, path, headers=headers)
 
         if name in ALLOWED[role]:
             assert response.status_code != 403, f"{role} should reach {name} ({path})"
         else:
             assert response.status_code == 403, f"{role} should not reach {name} ({path})"
             assert "not allowed" in response.json()["detail"]
+
+
+def test_signed_out_requests_never_reach_a_page(client, upload):
+    """Without a token every protected page answers 401, not the page."""
+    for name, (method, path, kind) in ROUTES.items():
+        if kind == "file":
+            response = client.request(
+                method, path, files={"file": ("data.csv", upload, "text/csv")}
+            )
+        elif kind == "json":
+            response = client.request(method, path, json={"task": "regression"})
+        else:
+            response = client.request(method, path)
+        assert response.status_code == 401, f"{name} ({path}) answered {response.status_code}"
 
 
 def test_no_role_reaches_an_unlisted_route_silently(client, upload):
@@ -97,10 +110,10 @@ def test_no_role_reaches_an_unlisted_route_silently(client, upload):
         assert any(path.startswith(prefix) for prefix in mapped), f"{path} is not permission-mapped"
 
 
-def test_viewer_keeps_the_dashboard_and_reports_only(client, upload):
+def test_viewer_keeps_the_reports_page_only(client, upload, demo_headers):
     allowed = []
     for name, (method, path, kind) in ROUTES.items():
-        kwargs = {"headers": {HEADER: "Viewer"}}
+        kwargs = {"headers": demo_headers["Viewer"]}
         if kind == "file":
             kwargs["files"] = {"file": ("data.csv", upload, "text/csv")}
         elif kind == "json":

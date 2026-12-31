@@ -44,8 +44,8 @@ def upload() -> bytes:
 
 
 @pytest.fixture(scope="module")
-def client() -> TestClient:
-    return TestClient(app)
+def client(admin_headers) -> TestClient:
+    return TestClient(app, headers=admin_headers)
 
 
 def timed(call):
