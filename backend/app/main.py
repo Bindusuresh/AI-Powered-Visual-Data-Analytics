@@ -18,8 +18,14 @@ from backend.app.api import (
     visualization,
 )
 from backend.app.core.security import enforce_route_permission
+from backend.app.database.models import init_db
 
 app = FastAPI(title="AI-Powered Visual Data Analytics API")
+
+# Create the user store and seed the demo accounts. Done at import time so the
+# API works the same under `uvicorn --reload` and under the test client, which
+# does not run startup events.
+init_db()
 
 # Role-based access control (Member 2). Registered before CORS so the CORS
 # middleware stays outermost and 403 responses still carry CORS headers.

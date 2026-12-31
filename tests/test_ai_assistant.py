@@ -40,8 +40,8 @@ APPROVED = {
 
 
 @pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+def client(admin_headers) -> TestClient:
+    return TestClient(app, headers=admin_headers)
 
 
 @pytest.fixture(scope="module", params=sorted(DATASETS))

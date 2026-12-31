@@ -26,18 +26,18 @@ DRAWABLE = {"bar", "line", "pie", "histogram"}
 
 
 @pytest.fixture()
-def client() -> TestClient:
-    return TestClient(app)
+def client(admin_headers) -> TestClient:
+    return TestClient(app, headers=admin_headers)
 
 
 @pytest.fixture(scope="module", params=sorted(FILES))
-def overview(request):
+def overview(request, admin_headers):
     domain = request.param
-    return domain, client_for_overview(domain)
+    return domain, client_for_overview(domain, admin_headers)
 
 
-def client_for_overview(domain):
-    with TestClient(app) as api:
+def client_for_overview(domain, headers):
+    with TestClient(app, headers=headers) as api:
         return api.get(f"/api/dashboard/sample/{domain}").json()
 
 

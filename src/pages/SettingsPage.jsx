@@ -10,6 +10,7 @@ import {
   Bot,
   CheckCircle2,
   AlertCircle,
+  KeyRound,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -32,11 +33,52 @@ function ServiceStatus({ available, label }) {
 }
 
 export default function SettingsPage() {
-  const { user, role, changeRole, availableRoles } = useAuth();
+  const { user, role, changePassword } = useAuth();
 
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [passwordForm, setPasswordForm] = useState({
+    current: '',
+    next: '',
+    confirm: '',
+  });
+  const [passwordState, setPasswordState] = useState({
+    saving: false,
+    message: '',
+    error: '',
+  });
+
+  const updatePasswordField = (field) => (event) =>
+    setPasswordForm((previous) => ({ ...previous, [field]: event.target.value }));
+
+  const submitPassword = async (event) => {
+    event.preventDefault();
+
+    if (passwordForm.next !== passwordForm.confirm) {
+      setPasswordState({
+        saving: false,
+        message: '',
+        error: 'The new passwords do not match.',
+      });
+      return;
+    }
+
+    setPasswordState({ saving: true, message: '', error: '' });
+
+    try {
+      const result = await changePassword(passwordForm.current, passwordForm.next);
+      setPasswordForm({ current: '', next: '', confirm: '' });
+      setPasswordState({
+        saving: false,
+        message: result?.detail || 'Password changed.',
+        error: '',
+      });
+    } catch (err) {
+      setPasswordState({ saving: false, message: '', error: err.message });
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -76,7 +118,7 @@ export default function SettingsPage() {
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Signed in as {user?.name || 'Demo User'} · {role}
+              Signed in as {user?.fullName || user?.username || 'Unknown'} · {role}
             </p>
           </div>
 
@@ -93,27 +135,63 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <div className="mt-5 max-w-sm">
-          <label className="block text-sm font-semibold">
-            Active role
-
-            <select
-              value={role}
-              onChange={(event) => changeRole(event.target.value)}
-              className="mt-2 w-full rounded-lg border p-3 font-normal"
-            >
-              {availableRoles.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <p className="mt-2 text-xs text-slate-500">
-            The active role is sent to the backend with API requests
-            to enforce the corresponding permissions.
+        <div className="mt-5 max-w-md rounded-xl border bg-slate-50 p-4">
+          <p className="flex items-center gap-2 text-sm font-bold">
+            <KeyRound size={15} className="text-indigo-600" />
+            Change password
           </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            The role comes from your account and cannot be switched here.
+            Changing the password signs out your other sessions.
+          </p>
+
+          <form onSubmit={submitPassword} className="mt-4 space-y-3">
+            {[
+              ['current', 'Current password', 'current-password'],
+              ['next', 'New password (at least 8 characters)', 'new-password'],
+              ['confirm', 'Confirm new password', 'new-password'],
+            ].map(([field, label, autoComplete]) => (
+              <label
+                key={field}
+                className="block text-xs font-semibold text-slate-600"
+              >
+                {label}
+                <input
+                  type="password"
+                  value={passwordForm[field]}
+                  onChange={updatePasswordField(field)}
+                  autoComplete={autoComplete}
+                  required
+                  minLength={field === 'current' ? undefined : 8}
+                  className="mt-1 w-full rounded-lg border bg-white p-2.5 font-normal"
+                />
+              </label>
+            ))}
+
+            {passwordState.error && (
+              <p className="flex items-start gap-1 text-xs font-semibold text-rose-700">
+                <AlertCircle size={13} className="mt-0.5 shrink-0" />
+                {passwordState.error}
+              </p>
+            )}
+
+            {passwordState.message && (
+              <p className="flex items-start gap-1 text-xs font-semibold text-emerald-700">
+                <CheckCircle2 size={13} className="mt-0.5 shrink-0" />
+                {passwordState.message}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={passwordState.saving}
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-60"
+            >
+              {passwordState.saving && <Loader2 size={13} className="animate-spin" />}
+              Update password
+            </button>
+          </form>
         </div>
       </div>
 
